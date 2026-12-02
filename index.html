@@ -956,8 +956,10 @@ async function recipeDiscover(){
   if((source==='All'||source==='Edamam')&&providers.edamamId&&providers.edamamKey){
     jobs.push({name:'Edamam',promise:(async()=>{
       const params=new URLSearchParams({type:'public',app_id:providers.edamamId,app_key:providers.edamamKey,q:query||'healthy meals'});
-      if(cuisine!=='All')params.append('cuisineType',cuisine.toLowerCase());
-      if(meal!=='All')params.append('mealType',meal.toLowerCase());
+      const edamamCuisines=['american','asian','british','caribbean','central europe','chinese','eastern europe','french','greek','indian','italian','japanese','korean','kosher','mediterranean','mexican','middle eastern','nordic','south american','south east asian','world'];
+      if(cuisine!=='All'&&edamamCuisines.includes(cuisine.toLowerCase()))params.append('cuisineType',cuisine.toLowerCase());
+      const edamamMeal=meal==='Lunch'||meal==='Dinner'?'lunch/dinner':meal.toLowerCase();
+      if(meal!=='All'&&['breakfast','brunch','lunch/dinner','snack','teatime'].includes(edamamMeal))params.append('mealType',edamamMeal);
       if(diet!=='All'){if(['high-protein','low-carb'].includes(diet))params.append('diet',diet);else params.append('health',diet)}
       const response=await fetch('https://api.edamam.com/api/recipes/v2?'+params.toString());if(!response.ok)throw new Error('Edamam HTTP '+response.status);
       const data=await response.json();return(data.hits||[]).map(recipeMapEdamamHit).filter(Boolean);
