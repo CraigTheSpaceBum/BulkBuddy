@@ -170,7 +170,7 @@ const P={
   today:['Dashboard','◫'],rep:['Reports & Trends','▥'],
   body:['Vitals & Body','♥'],rec:['Health Records','✚'],dna:['DNA & Genetics','🧬'],
   fit:['Workouts','🏋'],lib:['Exercise Library','📚'],
-  food:['Food Diary','◉'],rcp:['Recipes','📖'],plan:['Meal Planner','📅'],prep:['Meal Prep','🥡'],
+  food:['Food Search & Diary','◉'],rcp:['Recipes','📖'],plan:['Meal Planner','📅'],prep:['Meal Prep','🥡'],
   shop:['Groceries & Pantry','🛒'],sched:['Schedule & Reminders','⏰'],projects:['Development Studio','⌘'],
   ai:['AI Assistant','✧'],devices:['Devices & Sensors','⌚'],set:['Settings & Privacy','⚙']
 };
@@ -486,25 +486,8 @@ R.lib=()=>{
 };
 
 /* 6. NUTRITION */
-R.food=()=>{
-  const f=ld('food',[]).filter(x=>x.d==day()),t=ld('targets',{});
-  const cal=sum(f,'k'),pro=sum(f,'p'),carb=sum(f,'c'),fat=sum(f,'f');
-  return hd('NUTRITION','Food Diary','Cronometer-style macro breakdown, target progress bars, and daily food log.')+
-  `<div class="two">
-    <div class="card">
-      <h2>Macro Breakdown</h2>
-      ${macroDonut(pro,carb,fat,'Today')}
-    </div>
-    <div class="card">
-      <h2>Calorie &amp; Macro Targets</h2>
-      ${cronoBar('Calories',cal,+t.k,'kcal')}
-      ${cronoBar('Protein',pro,+t.p,'g','green')}
-      ${cronoBar('Carbs',carb,+t.c,'g')}
-      ${cronoBar('Fat',fat,+t.f,'g')}
-    </div>
-  </div>
-  <div class="card"><h2>Water</h2><div class="big">${ld('water',{})[day()]||0} <small class="m sm">ml${+t.w?' / '+t.w:''}</small></div><div class="row">${[250,500,750].map(n=>`<button class="btn s" data-act="water" data-n="${n}">+${n} ml</button>`).join('')}<button class="btn s" data-act="water" data-n="0">Reset</button></div></div><div class="card"><h2>Add food</h2><div class="row"><input id="fn" placeholder="Food"><select id="fm"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select><input id="fk" type="number" placeholder="kcal" style="width:85px"><input id="fp" type="number" placeholder="Protein g" style="width:95px"><input id="fc" type="number" placeholder="Carbs g" style="width:85px"><input id="ff" type="number" placeholder="Fat g" style="width:80px"><button class="btn" data-act="addF">Add</button><button class="btn s" data-act="soon">Scan barcode</button></div></div><div class="card"><h2>Today</h2>${f.length?f.map(x=>`<div class="li"><span><b>${x.m}</b> · ${esc(x.n)}</span><span>${x.k||0} kcal · ${x.p||0} g P <button class="btn x" data-act="delF" data-i="${x.i}">✕</button></span></div>`).join(''):'<div class="empty">Nothing logged today.</div>'}</div><div class="card"><h2>Daily targets</h2><div class="row"><input id="tk" type="number" placeholder="kcal" value="${t.k||''}" style="width:85px"><input id="tp" type="number" placeholder="Protein g" value="${t.p||''}" style="width:95px"><input id="tc" type="number" placeholder="Carbs g" value="${t.c||''}" style="width:85px"><input id="tf" type="number" placeholder="Fat g" value="${t.f||''}" style="width:80px"><input id="tw" type="number" placeholder="Water ml" value="${t.w||''}" style="width:95px"><button class="btn s" data-act="saveT">Save targets</button></div></div>`;
-};
+R.food=()=>hd('NUTRITION','Food Search & Diary','Food database, detailed nutrient labels, portion logging, history and Canadian flyer offers.')+'<iframe src="food.html" title="Food Search and Diary" style="width:100%;height:1900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
+
 const STR=[['Chicken, rice & broccoli bowl','4','800 g chicken breast\n600 g cooked rice\n400 g broccoli\n2 tbsp olive oil','Cook chicken, steam broccoli, serve over rice.'],['Beef & potato hash','4','600 g ground beef\n800 g potatoes\n2 onions\n4 eggs','Brown beef, add diced potatoes and onion, top with eggs.'],['Egg scramble wraps','2','4 eggs\n2 tortillas\n50 g cheese','Scramble eggs, fold into wraps with cheese.'],['Peanut butter banana smoothie','1','1 banana\n2 tbsp peanut butter\n300 ml milk','Blend until smooth.']],MEALS=['Breakfast','Lunch','Dinner','Snack'],PS=['Plan recipes and shop','Wash and chop','Cook proteins','Cook carbs and veg','Portion into containers','Label with date','Cool, then refrigerate or freeze'];
 const scl=(l,f)=>{const m=l.match(/^(\d+(?:\.\d+)?)\s*(.*)/);return m?(Math.round(m[1]*f*10)/10)+' '+m[2]:l},addList=ls=>{const a=ld('list',[]);let n=0;ls.forEach(t=>{t=t.trim();if(t&&!a.some(x=>x.t.toLowerCase()==t.toLowerCase())){a.push({t,e:''});n++}});sv('list',a);toast(n+' items added to shopping list')},wdays=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7)+wo*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})};
 R.rcp=()=>{const r=ld('rcp',[]);return hd('NUTRITION','Recipes','Save your own recipes and log servings directly to your diary.')+`<div class="card"><h2>New recipe</h2><div class="row"><input id="rn" placeholder="Recipe name" style="flex:1;min-width:180px"><input id="rs" type="number" placeholder="Servings" style="width:85px"><input id="rk" type="number" placeholder="kcal" style="width:80px"><input id="rp" type="number" placeholder="Protein g" style="width:90px"><input id="rc" type="number" placeholder="Carbs g" style="width:80px"><input id="rf" type="number" placeholder="Fat g" style="width:70px"></div><textarea id="ri" placeholder="Ingredients, one per line"></textarea><textarea id="rst" placeholder="Steps"></textarea><div class="row"><button class="btn" data-act="addRc">Save recipe</button></div><div class="row"><span class="m sm">Starter ideas:</span>${STR.map((s,i)=>`<button class="btn s" data-act="starter" data-i="${i}">${s[0]}</button>`).join('')}</div></div><div class="grid">${r.map(x=>`<div class="card"><h2>${esc(x.n)}</h2><div class="sm m">${x.sv} serving(s) · ${x.k?x.k+' kcal · '+(x.p||0)+'g P':'Macros not entered'}</div><div class="sm" style="margin:8px 0;white-space:pre-line">${esc(x.ing)}</div><div class="row"><button class="btn s" data-act="logRc" data-i="${x.id}">Log serving</button><button class="btn s" data-act="ingRc" data-i="${x.id}">To shopping list</button><button class="btn x" data-act="delRc" data-i="${x.id}">✕</button></div></div>`).join('')||'<div class="empty">No recipes yet.</div>'}</div>`};
