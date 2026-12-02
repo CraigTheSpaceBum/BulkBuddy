@@ -1,0 +1,33 @@
+name: BulkBuddy food regression tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "food.html"
+      - "data/**"
+      - "tests/**"
+      - ".github/workflows/food-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  food-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository using SHA-256 Git objects
+        env:
+          REPOSITORY: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git fetch --depth=1 origin "refs/heads/${HEAD_REF}"
+          git checkout FETCH_HEAD
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Food Explorer regression tests
+        run: node tests/food-smoke-test.js
