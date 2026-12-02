@@ -303,8 +303,8 @@ assert(entries.length === 202, 'Expected 202 company/brand entries.');
 assert(uniqueNames.size === 200, 'Expected 200 distinct brand names.');
 assert(!html.includes('CNF database not imported'),
   'Blocking CNF-not-imported message still appears in the food page.');
-assert(html.includes('Live food &amp; brand search ready'),
-  'CNF-independent search status is missing.');
+assert(source.includes("starterCount+' starter foods ready'") && source.includes("'Food catalogue loading'"),
+  'CNF-independent starter catalogue status is missing.');
 assert(html.includes('data-tab="customs"') && html.includes('createCustomIngredient'),
   'Custom food and ingredient interface is missing.');
 assert(source.includes('rec.customData||rec.nutrients||{}'),
