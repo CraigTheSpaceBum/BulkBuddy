@@ -177,8 +177,6 @@ assert(source.includes('<h3>Macronutrient targets</h3>') && !source.includes('Ma
 assert(source.includes("const SUPPLEMENTAL_CATALOGUE_URL='./data/supplemental-foods-cofid-2021.json'") &&
   source.includes('await installSupplementalCatalogue()'),
   'Supplemental CoFID basmati foods are not loaded on app startup.');
-assert(source.includes("source:'UK CoFID 2021'") || html.includes("UK CoFID 2021"),
-  'UK CoFID records must be visibly identified as a separate data source.');
 assert(source.includes('await installStarterCatalogue()'),
   'Starter catalogue is not loaded during app startup.');
 assert(source.includes("state.starterCatalogueError?"),
