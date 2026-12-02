@@ -308,7 +308,7 @@ R.today=()=>{
       <div class="ey">PERSONAL COACH</div>
       <h2>Next best action</h2>
       <p class="sm" style="color:#c6d2e5;line-height:1.55">This is a planning shortcut, not a live AI recommendation. Review your recent training log and choose the session that fits your recovery.</p>
-      <a href="#fit"><button class="btn">Build my workout →</button></a>
+      <a href="#builder"><button class="btn">Build my workout →</button></a>
     </div>
     <div class="card">
       <h2>Smart day planner</h2>
@@ -785,7 +785,7 @@ R.projects=()=>hd('DAILY LIFE','Development Studio','Keep a local list of projec
 /* 9. AI ASSISTANT, DEVICES, SETTINGS */
 const AG=['Coordinator','Health info','Genetics','Fitness coach','Nutrition','Grocery','Scheduler'];
 R.ai=()=>hd('SYSTEM','AI Assistant','Local rules-based prototype for reminders and navigation. A model-backed AI service is not connected.')+`<div class="tabs">${AG.map(a=>`<button class="${agent==a?'on':''}" data-act="agent" data-a="${a}">${a}</button>`).join('')}</div><div class="card"><div class="chat" id="chat"><p>Hi Craig. I’m your ${agent} agent. Try “remind me to make dinner at 5:30 pm”.</p></div><div class="row"><input id="q" placeholder="Ask ${agent}…" style="flex:1"><button class="btn" data-act="ask">Send</button></div></div>`;
-function reply(q){const s=q.toLowerCase(),tm=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);if(/remind|alarm/.test(s)){if(tm){let h=+tm[1]%12+(tm[3]=='pm'?12:0),t=(q.match(/(?:to|about)\s+(.+?)(?:\s+at\b|$)/i)||[,'Reminder'])[1],r=ld('rem',[]);r.push({id:Date.now(),t:t.charAt(0).toUpperCase()+t.slice(1),time:String(h).padStart(2,'0')+':'+(tm[2]||'00'),rep:'once',on:true});sv('rem',r);return`Done. Reminder set for ${String(h).padStart(2,'0')}:${tm[2]||'00'}: “${t}”.`}return'Tell me what and when, e.g. “remind me to meal prep at 2 pm”.'}if(/workout|train|gym/.test(s))return'Open Workouts to generate a 20–60 min session for home, gym, or outdoors.';if(/eat|meal|protein|calor|food/.test(s))return'Log meals in Food Diary or plan your week in Meal Planner.';if(/dna|ancestry|gene/.test(s))return'Upload your ancestry CSV or raw DNA checksum in DNA & Genetics. Everything stays local.';return`[${agent}] I can help set reminders, build workouts, track nutrition, or summarize your vitals.`}
+function reply(q){const s=q.toLowerCase(),tm=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);if(/remind|alarm/.test(s)){if(tm){let h=+tm[1]%12+(tm[3]=='pm'?12:0),t=(q.match(/(?:to|about)\s+(.+?)(?:\s+at\b|$)/i)||[,'Reminder'])[1],r=ld('rem',[]);r.push({id:Date.now(),t:t.charAt(0).toUpperCase()+t.slice(1),time:String(h).padStart(2,'0')+':'+(tm[2]||'00'),rep:'once',on:true});sv('rem',r);return`Done. Reminder set for ${String(h).padStart(2,'0')}:${tm[2]||'00'}: “${t}”.`}return'Tell me what and when, e.g. “remind me to meal prep at 2 pm”.'}if(/workout|train|gym/.test(s))return'Open Workout Builder to create a session, or Exercise Log to record sets, reps and weights.';if(/eat|meal|protein|calor|food/.test(s))return'Log meals in Food Diary or plan your week in Meal Planner.';if(/dna|ancestry|gene/.test(s))return'Upload your ancestry CSV or raw DNA checksum in DNA & Genetics. Everything stays local.';return`[${agent}] I can help set reminders, build workouts, track nutrition, or summarize your vitals.`}
 
 const DV=[['scale','Smart scales','ZoeTouch, Withings, Eufy'],['watch','Smartwatches','Apple, Galaxy, Garmin, Fitbit'],['ring','Smart rings','Oura, Whoop'],['bp','BP monitors','Omron, Withings BPM'],['glu','Glucose meters','Dexcom, FreeStyle Libre'],['cal','Phone & calendar','Android, Google Calendar']];
 R.devices=()=>{const d=ld('dev',{});const rows=[['Google Health Connect','Android health data','Planned: activity, workouts, sleep and supported health measurements.'],['Apple Health','iPhone health data','Planned: health and workout records through a future companion or export flow.'],['Fitbit & Garmin','Wearable platforms','Planned: activity, workouts, sleep and supported heart metrics.'],['Withings & ZoeTouch','Scales and body metrics','Planned: weight and supported body-composition measurements.']];return hd('SYSTEM','Devices & Sensors','Local device inventory and health-data integration status.')+'<div class="card"><h2>Health data connections</h2><p class="sm m">These integrations are not connected yet. Checking a device below only records it locally; it does not pair Bluetooth hardware or sync provider data.</p><div class="grid">'+rows.map(x=>'<div class="card"><h2>'+x[0]+'</h2><div class="sm m">'+x[1]+'</div><p class="sm">'+x[2]+'</p><span class="tag o">Not connected</span></div>').join('')+'</div></div><div class="card"><h2>Local device inventory</h2><div class="grid">'+DV.map(x=>'<div class="card"><label><input type="checkbox" data-ch="dev" data-id="'+x[0]+'" '+(d[x[0]]?'checked':'')+'> <b>'+x[1]+'</b></label><p class="sm m">'+x[2]+'</p><span class="tag">'+(d[x[0]]?'Listed locally':'Not listed')+'</span></div>').join('')+'</div></div>'};
@@ -810,15 +810,54 @@ const A={
   saveMN:()=>{sv('mednotes',$('#mn').value);toast('Notes saved locally')},
   tab:e=>{dnaTab=e.dataset.t;show()},
   clrAnc:()=>{sv('anc',[]);show()},
-  gen:()=>{const l=val('wl'),t=+val('wt'),w=ld('wk',[]),last=w.length?w[w.length-1].f:'',f={Upper:'Lower',Lower:'Full',Full:'Upper'}[last]||'Upper',n={20:4,30:5,45:6,60:7}[t],E=EX[l];plan={f,l:{home:'Home',gym:'Gym',out:'Outdoors'}[l],t,ex:(f=='Full'?[...E.Upper.slice(0,4),...E.Lower.slice(0,4)]:E[f]).slice(0,n),why:(last?`Last session was ${last.toLowerCase()}, so today balances with ${f.toLowerCase()}.`:'Starting with upper body.')+` Sized for ${t} min.`};$('#wo').innerHTML=woHTML()},
-  logWk:()=>{const w=ld('wk',[]);w.push({d:day(),f:plan.f,l:plan.l,n:plan.ex.length});sv('wk',w);plan=null;toast('Session logged');show()},
-  openMuscle:e=>{libCat=e.dataset.c;libEq='All';show()},
-  backMuscles:()=>{libCat='';show()},
+  gen:()=>{
+   const l=val('wl')||'home',t=+val('wt')||30,w=ld('wk',[]),last=w.length?(w[w.length-1].f||''):'',focus={Upper:'Lower',Lower:'Full',Full:'Upper'}[last]||'Upper',n={20:4,30:5,45:6,60:7,75:8,90:9}[t]||5,E=EX[l]||EX.home,locationName={home:'Home',gym:'Gym',out:'Outdoors'}[l];
+   const names=(focus==='Full'?[...E.Upper.slice(0,4),...E.Lower.slice(0,4)]:E[focus]||E.Upper).slice(0,n);
+   plan={id:Date.now(),name:val('workoutName')||focus+' workout',f:focus,location:locationName,duration:t,goal:val('workoutGoal')||'Muscle building',exercises:names.map(defaultPlanExercise),why:(last?'Last completed session was '+last.toLowerCase()+', so this session changes the focus.':'Starter plan begins with '+focus.toLowerCase()+' movements.')+' Review the movements and adjust sets, reps and rest for your current ability.'};
+   sv('workoutDraft',plan);$('#wo').innerHTML=woHTML();toast('Starter workout created');
+  },
+  addPlanExercise:()=>{
+   const name=val('builderExercise');if(!name)return toast('Choose an exercise to add');
+   const match=ALLX.find(x=>x.toLowerCase()===name.toLowerCase());if(!match)return toast('Choose an exercise from the suggestions');
+   const p=ensurePlan();if(p.exercises.some(x=>x.name===match))return toast('That exercise is already in this workout');
+   p.exercises.push(defaultPlanExercise(match));sv('workoutDraft',p);$('#wo').innerHTML=woHTML();$('#builderExercise').value='';
+  },
+  removePlanExercise:e=>{const p=ensurePlan();p.exercises.splice(+e.dataset.i,1);sv('workoutDraft',p);$('#wo').innerHTML=woHTML()},
+  clearPlan:()=>{plan={id:Date.now(),name:val('workoutName')||'My workout',location:'Home',duration:30,goal:'Muscle building',exercises:[]};sv('workoutDraft',plan);$('#wo').innerHTML=woHTML()},
+  saveWorkout:()=>{
+   const p=ensurePlan();p.name=val('workoutName')||p.name||'My workout';p.location={home:'Home',gym:'Gym',out:'Outdoors'}[val('wl')]||p.location;p.duration=+val('wt')||p.duration;p.goal=val('workoutGoal')||p.goal;p.updatedAt=new Date().toISOString();
+   if(!p.exercises.length)return toast('Add at least one exercise before saving');
+   const list=ld('workoutPlans',[]).filter(x=>x.id!==p.id);list.push(JSON.parse(JSON.stringify(p)));sv('workoutPlans',list);sv('workoutDraft',p);toast('Workout saved on this device');show();
+  },
+  loadWorkout:e=>{const p=ld('workoutPlans',[]).find(x=>String(x.id)===String(e.dataset.id));if(!p)return toast('Saved workout not found');plan=JSON.parse(JSON.stringify(p));sv('workoutDraft',plan);show()},
+  deleteWorkout:e=>{sv('workoutPlans',ld('workoutPlans',[]).filter(x=>String(x.id)!==String(e.dataset.id)));show()},
+  startWorkout:()=>{
+   const p=ensurePlan();if(!p.exercises.length)return toast('Add exercises before starting');
+   p.name=val('workoutName')||p.name||'My workout';p.location={home:'Home',gym:'Gym',out:'Outdoors'}[val('wl')]||p.location;p.duration=+val('wt')||p.duration;p.goal=val('workoutGoal')||p.goal;
+   sv('workoutDraft',p);
+   const active={...JSON.parse(JSON.stringify(p)),startedAt:new Date().toISOString(),startedDate:day()};
+   sv('activeWorkout',active);location.hash='#elog';toast('Workout started — log each exercise as you go');
+  },
+  completeWorkout:()=>{
+   const active=ld('activeWorkout',null);if(!active)return;
+   const elapsed=active.startedAt?Math.max(0,Math.round((Date.now()-new Date(active.startedAt).getTime())/60000)):0;
+   const w=ld('wk',[]);w.push({d:day(),f:active.name||'Workout',name:active.name||'Workout',l:active.location||'',location:active.location||'',n:(active.exercises||[]).length,minutes:elapsed,exercises:active.exercises||[]});
+   sv('wk',w);sv('activeWorkout',null);toast('Workout session completed and saved');show();
+  },
+  logWk:()=>{
+   const p=ensurePlan();if(!p.exercises.length)return toast('Add exercises before logging this workout');
+   const w=ld('wk',[]);w.push({d:day(),f:p.name||p.f||'Workout',name:p.name||'Workout',l:p.location||'Home',location:p.location||'Home',n:p.exercises.length,exercises:p.exercises});
+   sv('wk',w);toast('Workout session logged');show();
+  },
+  openMuscle:e=>{libCat=e.dataset.c;libEq='All';exerciseDetail='';show()},
+  backMuscles:()=>{exerciseDetail='';libCat='';libEq='All';exerciseQuery='';show()},
+  backExercise:()=>{exerciseDetail='';show()},
+  openExercise:e=>{exerciseDetail=e.dataset.n||'';libCat='';location.hash='#lib';show()},
   setEq:e=>{libEq=e.dataset.e;show()},
-  useEx:e=>{pre=e.dataset.n;location.hash='#fit'},
+  useEx:e=>{pre=e.dataset.n||'';location.hash='#elog'},
   addX:()=>{const n=val('xn');if(!n)return toast('Pick an exercise');const a=ld('sess',[]);a.push({i:Date.now(),d:day(),n,s:+val('xs')||1,r:+val('xr')||0,w:+val('xw')||0});sv('sess',a);pre='';show()},
   delX:e=>{sv('sess',ld('sess',[]).filter(x=>x.i!=e.dataset.i));show()},
-  rest:e=>{clearInterval(rtm);let n=+e.dataset.n;rtm=setInterval(()=>{const el=$('#rt2');if(el)el.textContent=n+'s';if(n--<=0){clearInterval(rtm);if(el)el.textContent='Go!';beep()}},1000)},
+  rest:e=>{clearInterval(rtm);let n=Math.max(1,+e.dataset.n||60);const tick=()=>{const el=$('#rt2');if(el)el.textContent=n+'s';if(n<=0){clearInterval(rtm);if(el)el.textContent='Go!';beep()}else n--};tick();rtm=setInterval(tick,1000)},
   addF:()=>{const n=val('fn');if(!n)return toast('Enter a food');const a=ld('food',[]);a.push({i:Date.now(),d:day(),n,m:val('fm'),k:+val('fk'),p:+val('fp'),c:+val('fc'),f:+val('ff')});sv('food',a);show()},
   delF:e=>{sv('food',ld('food',[]).filter(x=>x.i!=e.dataset.i));show()},
   saveT:()=>{sv('targets',{k:val('tk'),p:val('tp'),c:val('tc'),f:val('tf'),w:val('tw')});toast('Targets saved');show()},
