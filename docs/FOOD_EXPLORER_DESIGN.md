@@ -11,11 +11,24 @@ The search page must never present “CNF database not imported” as a blocking
 
 Open Food Facts text search uses the legacy full-text endpoint because its current v3 API does not yet offer full-text search. Searches run only on an explicit Search action (not on every keystroke), cache results for the session and enforce a local cooldown to respect provider rate limits. Results are user-contributed and can be incomplete; do not make up missing label values.
 
+## Complete food catalogue and unified search
+
+The first-use startup sequence loads the saved bootstrap foods, then attempts to download and install the official CNF 2026 ZIP into IndexedDB. The importer validates that the Food Name data contains approximately 5,993 rows and joins the Nutrient Amount / Nutrient Name tables, plus the optional measure and food-group files. If the direct government download is blocked, the search remains usable with the expanded starter catalogue and the manual ZIP / CSV import control remains available in Food Library. Failed automatic attempts are throttled to avoid repeatedly downloading a large archive on every page visit.
+
+Search results combine all local CNF foods, saved custom foods and live Open Food Facts product results in one result list. The desktop search provides filters for:
+- brand (from the curated Canadian directory plus brands present in local/online records);
+- food type (meat/poultry, seafood, vegetables, fruit, dairy/eggs, grains/pasta, beans/nuts/seeds, bakery, snacks/sweets, beverages, sauces/condiments and fats/oils);
+- catalogue section (all, generic CNF foods, branded products, custom foods, favourites and recents).
+
+The list is paged in the interface so the full catalogue is searchable without rendering all thousands of rows at once. Every CNF food code remains a separate record: cooked vs dry, long vs medium grain, parboiled vs instant, and other preparation/ingredient variants are not merged. A small name formatter makes common CNF titles easier to read while keeping the original description searchable and retained as provenance. The bootstrap subset contains distinct rice and French-fry examples; the full official CNF import supplies the broader set.
+
+Search aliases include singular/plural and common short forms. In particular, french fries, fries and fry match French-fried potato records, and the same concept is expanded to french fries for the branded online search. The online result set is community-contributed and limited by the provider's search endpoint and coverage; it is not an exhaustive real-time inventory of every retailer SKU.
+
 ## Saved basic-food starter catalogue
 
 The app automatically fetches `data/basic-foods-cnf-2026.json` on startup and upserts its starter foods into IndexedDB. This is a deliberately small, saved bootstrap dataset so common generic foods work before a user imports the entire CNF ZIP. Current records include apple (food code 1696), cooked white long-grain rice (4523), banana (1704), baked potato (2478), raw broccoli (2374) and raw carrot (2380). Each record carries its CNF code, per-100-g nutrient values, aliases, source link and known household serving weights. The dataset file declares its own schema/version and its starter-subset status; it must never be described as the full CNF.
 
-Search normalization matches name, alternate name, aliases, brand, category, food code and descriptions. That is important for everyday terms: “apple” matches “Apple, raw, with skin”, while “rice” and “white rice” match the long CNF title for cooked white rice. Imported full-CNF records replace the matching starter copy by food code so results are not duplicated.
+Search normalization matches display name, retained original CNF description, alternate name, aliases, brand, category, food code and descriptions. That is important for everyday terms: “apple” matches “Apple, raw, with skin”, while “rice” and “white rice” match the long CNF title for cooked white rice. French-fry synonyms include french fries, fries and fry. Imported full-CNF records replace the matching starter copy by food code so results are not duplicated.
 
 If the starter JSON cannot be fetched or parsed, the page records a visible starter-catalogue error rather than silently implying that a legitimate food has no match. If Open Food Facts fails, the local starter catalogue remains searchable and the provider error is shown separately from a genuine no-results state.
 
