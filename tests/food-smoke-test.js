@@ -53,9 +53,10 @@ const context = {
     ['Potassium', 'mg', 'potassium']
   ],
   normalizeSearch: value => String(value || '').normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ').trim()
 };
+if (context.normalizeSearch('Lait') !== 'lait') throw new Error('Test search normalization must preserve ASCII letters.');
 context.col = (object, ...names) => {
   for (const name of names) if (object[name] !== undefined) return object[name];
   return '';
