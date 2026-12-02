@@ -11,6 +11,14 @@ The search page must never present “CNF database not imported” as a blocking
 
 Open Food Facts text search uses the legacy full-text endpoint because its current v3 API does not yet offer full-text search. Searches run only on an explicit Search action (not on every keystroke), cache results for the session and enforce a local cooldown to respect provider rate limits. Results are user-contributed and can be incomplete; do not make up missing label values.
 
+## Saved basic-food starter catalogue
+
+The app automatically fetches `data/basic-foods-cnf-2026.json` on startup and upserts its starter foods into IndexedDB. This is a deliberately small, saved bootstrap dataset so common generic foods work before a user imports the entire CNF ZIP. Current records include apple (food code 1696), cooked white long-grain rice (4523), banana (1704), baked potato (2478), raw broccoli (2374) and raw carrot (2380). Each record carries its CNF code, per-100-g nutrient values, aliases, source link and known household serving weights. The dataset file declares its own schema/version and its starter-subset status; it must never be described as the full CNF.
+
+Search normalization matches name, alternate name, aliases, brand, category, food code and descriptions. That is important for everyday terms: “apple” matches “Apple, raw, with skin”, while “rice” and “white rice” match the long CNF title for cooked white rice. Imported full-CNF records replace the matching starter copy by food code so results are not duplicated.
+
+If the starter JSON cannot be fetched or parsed, the page records a visible starter-catalogue error rather than silently implying that a legitimate food has no match. If Open Food Facts fails, the local starter catalogue remains searchable and the provider error is shown separately from a genuine no-results state.
+
 ## Cronometer-inspired food selection flow
 
 - Search is a vertically scrollable list showing food image, name, brand/category, source, product serving hint and available energy/protein preview.
