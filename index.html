@@ -173,7 +173,7 @@ const G=[
   ['OVERVIEW',['today','rep']],
   ['HEALTH & GENETICS',['body','rec','dna']],
   ['FITNESS',['fit','lib']],
-  ['NUTRITION',['food','rcp','plan','prep']],
+  ['NUTRITION',['food','diary','rcp','plan','prep']],
   ['DAILY LIFE',['shop','sched','projects']],
   ['SYSTEM',['ai','devices','set']]
 ];
@@ -181,7 +181,7 @@ const P={
   today:['Dashboard','◫'],rep:['Reports & Trends','▥'],
   body:['Vitals & Body','♥'],rec:['Health Records','✚'],dna:['DNA & Genetics','🧬'],
   fit:['Workouts','🏋'],lib:['Exercise Library','📚'],
-  food:['Food Search & Diary','◉'],rcp:['Recipes','📖'],plan:['Meal Planner','📅'],prep:['Meal Prep','🥡'],
+  food:['Search Food','◉'],diary:['Food Diary','📓'],rcp:['Recipes','📖'],plan:['Meal Planner','📅'],prep:['Meal Prep','🥡'],
   shop:['Groceries & Pantry','🛒'],sched:['Schedule & Reminders','⏰'],projects:['Development Studio','⌘'],
   ai:['AI Assistant','✧'],devices:['Devices & Sensors','⌚'],set:['Settings & Privacy','⚙']
 };
@@ -498,7 +498,8 @@ R.lib=()=>{
 };
 
 /* 6. NUTRITION */
-R.food=()=>hd('NUTRITION','Food Search & Diary','Food database, detailed nutrient labels, portion logging, history and Canadian flyer offers.')+'<iframe class="food-frame" src="food.html" title="Food Search and Diary" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
+R.food=()=>hd('NUTRITION','Search Food','Find generic and branded foods, inspect their nutrient labels, adjust portions and log them to your diary.')+'<iframe class="food-frame" src="food.html?view=search" title="Search Food" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
+R.diary=()=>hd('NUTRITION','Food Diary','Review your daily food intake, meal entries, energy and macronutrient progress.')+'<iframe class="food-frame" src="food.html?view=diary" title="Food Diary" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
 
 const STR=[['Chicken, rice & broccoli bowl','4','800 g chicken breast\n600 g cooked rice\n400 g broccoli\n2 tbsp olive oil','Cook chicken, steam broccoli, serve over rice.'],['Beef & potato hash','4','600 g ground beef\n800 g potatoes\n2 onions\n4 eggs','Brown beef, add diced potatoes and onion, top with eggs.'],['Egg scramble wraps','2','4 eggs\n2 tortillas\n50 g cheese','Scramble eggs, fold into wraps with cheese.'],['Peanut butter banana smoothie','1','1 banana\n2 tbsp peanut butter\n300 ml milk','Blend until smooth.']],MEALS=['Breakfast','Lunch','Dinner','Snack'],PS=['Plan recipes and shop','Wash and chop','Cook proteins','Cook carbs and veg','Portion into containers','Label with date','Cool, then refrigerate or freeze'];
 const scl=(l,f)=>{const m=l.match(/^(\d+(?:\.\d+)?)\s*(.*)/);return m?(Math.round(m[1]*f*10)/10)+' '+m[2]:l},addList=ls=>{const a=ld('list',[]);let n=0;ls.forEach(t=>{t=t.trim();if(t&&!a.some(x=>x.t.toLowerCase()==t.toLowerCase())){a.push({t,e:''});n++}});sv('list',a);toast(n+' items added to shopping list')},wdays=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7)+wo*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})};
