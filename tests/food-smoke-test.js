@@ -231,8 +231,8 @@ assert(!html.includes('<button data-tab="diary">Food diary</button>'),
   'Food Diary tab still appears inside the Search Food workspace.');
 assert(source.includes('filetype:bitmap -filemime:pdf -filemime:djvu') && source.includes('iiprop=url|mime|extmetadata'),
   'Wikimedia Commons search must request bitmap-only image files and MIME metadata.');
-assert(source.includes('isValidFoodPhotoCandidate(p,term)'),
-  'Commons results must be relevance-checked before they are offered as photos.');
+assert(source.includes('isValidFoodPhotoCandidate(page,term)') && source.includes('foodPhotoCandidateScore(b,term)-foodPhotoCandidateScore(a,term)'),
+  'Commons results must be relevance-checked and ranked before they are offered as photos.');
 assert(source.includes('id="retryCNFImport"') && source.includes('autoInstallFullCNF(true)'),
   'A previous failed CNF download needs a manual retry button.');
 assert(source.includes("put('cnfAutoInstallError',state.cnfAutoError)"),
