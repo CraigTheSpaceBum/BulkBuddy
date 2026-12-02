@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "bulkbuddy-cofid-2021-supplement",
+  "title": "BulkBuddy supplemental rice varieties from UK CoFID 2021",
+  "version": "2026.12.02",
+  "status": "supplemental-reference-subset",
+  "description": "Two separately sourced basmati rice preparations not listed as distinct Canadian Nutrient File 2026 items. Nutrient figures are from the UK Composition of Foods Integrated Dataset (CoFID) 2021 and must remain labelled as UK reference data, not Health Canada data.",
+  "license": "Open Government Licence v3.0 (underlying UK CoFID data)",
+  "originalDatasetUrl": "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
+  "basis": "Per 100 g edible portion",
+  "foods": [
+    {
+      "id": "cofid-seed-11-858",
+      "code": "11-858",
+      "sourceRecordId": "11-858",
+      "name": "White basmati rice, cooked",
+      "originalName": "Rice, white, basmati, boiled in unsalted water",
+      "altName": "Rice, white, basmati, boiled in unsalted water",
+      "aliases": [
+        "basmati rice",
+        "white basmati rice",
+        "cooked basmati rice",
+        "boiled basmati rice",
+        "basmati",
+        "white rice"
+      ],
+      "brand": "",
+      "category": "Cereals, Grains and Pasta",
+      "source": "UK CoFID 2021",
+      "sourceUrl": "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": [
+        {
+          "name": "Energy",
+          "unit": "kcal",
+          "value": 117,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Protein",
+          "unit": "g",
+          "value": 2.8,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Carbohydrate",
+          "unit": "g",
+          "value": 26.5,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Total lipid",
+          "unit": "g",
+          "value": 0.7,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Saturated fatty acids",
+          "unit": "g",
+          "value": 0.16,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Fibre",
+          "unit": "g",
+          "value": 0.6,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Vitamin E",
+          "unit": "mg",
+          "value": 0.08,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Folate",
+          "unit": "µg",
+          "value": 5,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Thiamin",
+          "unit": "mg",
+          "value": 0.03,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Niacin",
+          "unit": "mg",
+          "value": 0.2,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Pantothenic acid",
+          "unit": "mg",
+          "value": 0.16,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Vitamin B6",
+          "unit": "mg",
+          "value": 0.03,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Biotin",
+          "unit": "µg",
+          "value": 0.5,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Calcium",
+          "unit": "mg",
+          "value": 14,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Iron",
+          "unit": "mg",
+          "value": 0.08,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Magnesium",
+          "unit": "mg",
+          "value": 6,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Potassium",
+          "unit": "mg",
+          "value": 15,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Zinc",
+          "unit": "mg",
+          "value": 0.4,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Copper",
+          "unit": "mg",
+          "value": 0.1,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Manganese",
+          "unit": "mg",
+          "value": 0.2,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Phosphorus",
+          "unit": "mg",
+          "value": 30,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Selenium",
+          "unit": "µg",
+          "value": 5,
+          "source": "CoFID 2021 · 11-858"
+        },
+        {
+          "name": "Sodium",
+          "unit": "mg",
+          "value": 4,
+          "source": "CoFID 2021 · 11-858"
+        }
+      ],
+      "servings": []
+    },
+    {
+      "id": "cofid-seed-11-867",
+      "code": "11-867",
+      "sourceRecordId": "11-867",
+      "name": "Brown basmati rice, cooked",
+      "originalName": "Rice, brown, basmati, boiled in unsalted water",
+      "altName": "Rice, brown, basmati, boiled in unsalted water",
+      "aliases": [
+        "basmati rice",
+        "brown basmati rice",
+        "cooked basmati rice",
+        "boiled basmati rice",
+        "basmati",
+        "brown rice"
+      ],
+      "brand": "",
+      "category": "Cereals, Grains and Pasta",
+      "source": "UK CoFID 2021",
+      "sourceUrl": "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": [
+        {
+          "name": "Energy",
+          "unit": "kcal",
+          "value": 131,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Protein",
+          "unit": "g",
+          "value": 3.3,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Carbohydrate",
+          "unit": "g",
+          "value": 28.7,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Total lipid",
+          "unit": "g",
+          "value": 1.1,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Saturated fatty acids",
+          "unit": "g",
+          "value": 0.21,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Fibre",
+          "unit": "g",
+          "value": 1.2,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Total sugars",
+          "unit": "g",
+          "value": 0.3,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Vitamin E",
+          "unit": "mg",
+          "value": 0.23,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Folate",
+          "unit": "µg",
+          "value": 5,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Thiamin",
+          "unit": "mg",
+          "value": 0.08,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Niacin",
+          "unit": "mg",
+          "value": 1.5,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Pantothenic acid",
+          "unit": "mg",
+          "value": 0.25,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Vitamin B6",
+          "unit": "mg",
+          "value": 0.03,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Biotin",
+          "unit": "µg",
+          "value": 1.1,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Calcium",
+          "unit": "mg",
+          "value": 3,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Iron",
+          "unit": "mg",
+          "value": 1.12,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Magnesium",
+          "unit": "mg",
+          "value": 44,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Potassium",
+          "unit": "mg",
+          "value": 84,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Zinc",
+          "unit": "mg",
+          "value": 0.7,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Copper",
+          "unit": "mg",
+          "value": 0.14,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Manganese",
+          "unit": "mg",
+          "value": 0.57,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Phosphorus",
+          "unit": "mg",
+          "value": 114,
+          "source": "CoFID 2021 · 11-867"
+        },
+        {
+          "name": "Selenium",
+          "unit": "µg",
+          "value": 6,
+          "source": "CoFID 2021 · 11-867"
+        }
+      ],
+      "servings": []
+    }
+  ]
+}
