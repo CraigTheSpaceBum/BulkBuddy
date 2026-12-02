@@ -112,6 +112,31 @@ th{color:var(--m);font-weight:600}
 .ex-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;background:#0d1728;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;transition:border-color .15s}
 .ex-item:hover{border-color:var(--b)}
 .ex-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.fitness-grid{display:grid;grid-template-columns:1.25fr .85fr;gap:14px;align-items:start}
+.plan-exercise{display:grid;grid-template-columns:minmax(160px,1.4fr) 90px 110px 120px 42px;gap:8px;align-items:center;background:#0d1728;border:1px solid var(--ln);border-radius:11px;padding:10px;margin:8px 0}
+.plan-exercise input,.plan-exercise select{width:100%;min-width:0;padding:8px}
+.plan-exercise-name{min-width:0}.plan-exercise-name b{display:block;overflow-wrap:anywhere}.plan-exercise-name button{margin-top:4px}
+.workout-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.workout-tools .field{flex:1;min-width:145px}
+.exercise-search{width:100%;max-width:620px;margin:12px 0 16px}.exercise-search input{width:100%;min-height:46px}
+.exercise-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exercise-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0d1728;border:1px solid var(--ln);border-radius:11px;padding:12px;min-width:0}.exercise-entry:hover{border-color:var(--b)}
+.exercise-entry button.exercise-name{background:none;border:0;color:var(--t);padding:0;text-align:left;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.exercise-entry-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.exercise-guide-head{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:center}
+.exercise-guide-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px;align-items:start}
+.exercise-video{position:relative;width:100%;aspect-ratio:16/9;background:#050914;border:1px solid var(--ln);border-radius:13px;overflow:hidden}.exercise-video iframe{width:100%;height:100%;border:0}
+.exercise-image{width:100%;max-height:300px;object-fit:contain;background:#0d1728;border:1px solid var(--ln);border-radius:12px}
+.guide-step{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--ln)}.guide-step:last-child{border-bottom:0}
+.guide-step-number{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#243957;color:#cfe1ff;font-weight:800}
+.guide-list{margin:0;padding-left:18px;color:#c4d2e7}.guide-list li{margin:7px 0}
+.guide-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.muscle-tags{display:flex;gap:7px;flex-wrap:wrap}.muscle-tags .tag{padding:6px 10px}
+.calorie-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.calorie-panel .field{min-width:0}
+.calorie-result{font-size:26px;font-weight:850;color:var(--g)}.rest-badge{color:#b9e7ff}
+.active-workout-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.active-workout-item:last-child{border-bottom:0}
+@media(max-width:1100px){.fitness-grid,.exercise-guide-layout{grid-template-columns:1fr}.exercise-guide-head{grid-template-columns:1fr 160px}}
+@media(max-width:800px){.plan-exercise{grid-template-columns:minmax(140px,1fr) 76px 95px 105px 38px}.exercise-results{grid-template-columns:1fr}}
+@media(max-width:640px){.plan-exercise{grid-template-columns:1fr 1fr}.plan-exercise-name{grid-column:1/-1}.exercise-guide-head{grid-template-columns:1fr}.exercise-guide-head .guide-visual{display:none}.guide-columns,.calorie-panel{grid-template-columns:1fr}.exercise-entry{align-items:flex-start;flex-direction:column}.exercise-entry-actions{justify-content:flex-start}}
 @media(max-width:920px){
   .app{grid-template-columns:1fr}
   .side{position:fixed;left:0;top:0;z-index:30;width:255px;transform:translateX(-102%);transition:transform .2s ease}
@@ -172,7 +197,7 @@ toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeo
 const G=[
   ['OVERVIEW',['today','rep']],
   ['HEALTH & GENETICS',['body','rec','dna']],
-  ['FITNESS',['fit','lib']],
+  ['FITNESS',['builder','elog','lib']],
   ['NUTRITION',['food','diary','rcp','plan','prep']],
   ['DAILY LIFE',['shop','sched','projects']],
   ['SYSTEM',['ai','devices','set']]
@@ -180,7 +205,7 @@ const G=[
 const P={
   today:['Dashboard','◫'],rep:['Reports & Trends','▥'],
   body:['Vitals & Body','♥'],rec:['Health Records','✚'],dna:['DNA & Genetics','🧬'],
-  fit:['Workouts','🏋'],lib:['Exercise Library','📚'],
+  builder:['Workout Builder','🏋'],elog:['Exercise Log','📝'],fit:['Workout Builder','🏋'],lib:['Exercise Library','📚'],
   food:['Search Food','◉'],diary:['Food Diary','📓'],rcp:['Recipes','📖'],plan:['Meal Planner','📅'],prep:['Meal Prep','🥡'],
   shop:['Groceries & Pantry','🛒'],sched:['Schedule & Reminders','⏰'],projects:['Development Studio','⌘'],
   ai:['AI Assistant','✧'],devices:['Devices & Sensors','⌚'],set:['Settings & Privacy','⚙']
@@ -223,7 +248,7 @@ function cronoBar(label,val,target,unit,color=''){
   </div>`;
 }
 
-let cur='today',dnaTab='anc',snz=[],ring,plan=null,agent='Coordinator',pre='',wo=0,rtm,cmCb=null,libCat='',libEq='All',planMonthOffset=0,planSelectedDate=day(),planView='week';
+let cur='today',dnaTab='anc',snz=[],ring,plan=ld('workoutDraft',null),agent='Coordinator',pre='',wo=0,rtm,cmCb=null,libCat='',libEq='All',exerciseDetail='',exerciseQuery='',planMonthOffset=0,planSelectedDate=day(),planView='week';
 const R={};
 
 /* 1. DASHBOARD */
@@ -349,15 +374,53 @@ function raw(){
 }
 R.dna=()=>hd('HEALTH & GENETICS','DNA & Genetics','Ancestry composition and raw DNA archive. Stays on this device unless you choose otherwise.')+`<div class="tabs">${[['anc','Ancestry composition'],['raw','Raw DNA'],['safe','Sharing & safeguards']].map(t=>`<button class="${dnaTab==t[0]?'on':''}" data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`+(dnaTab=='anc'?anc():dnaTab=='raw'?raw():`<div class="card"><h2>Safeguards</h2><p class="sm m">Raw genotype is not a clinical report. Personal AI OS won’t infer a disease, medication response or health outcome from a single marker. Cloud AI receives nothing from your DNA unless explicitly enabled in Settings.</p></div>`);
 
-/* 5. WORKOUTS & EXERCISE LIBRARY */
-const EX={home:{Upper:['Push-ups','Dumbbell rows','Pike push-ups','Dumbbell shoulder press','Dumbbell curls','Chair dips','Plank'],Lower:['Goblet squats','Dumbbell Romanian deadlifts','Reverse lunges','Glute bridges','Step-ups','Calf raises','Wall sit']},gym:{Upper:['Bench press','Barbell row','Overhead press','Lat pulldown','Incline dumbbell press','Cable curls','Triceps pushdown'],Lower:['Back squat','Romanian deadlift','Leg press','Walking lunges','Leg curl','Hip thrust','Calf raises']},out:{Upper:['Push-ups','Pull-ups','Bench dips','Inverted rows','Pike push-ups','Plank','Diamond push-ups'],Lower:['Hill sprints','Walking lunges','Bodyweight squats','Bench step-ups','Broad jumps','Brisk incline walk','Calf raises']}};
-const woHTML=()=>`<h2>${plan.f} · ${plan.l} · ${plan.t} min</h2>${plan.ex.map(e=>`<div class="li"><span>${e}</span><span class="tag">${/Plank|Wall/.test(e)?'3 × 40 s':/sprint|walk/i.test(e)?'6 × 30 s':'3 × 8–12'}</span></div>`).join('')}<p class="sm m"><b>Why:</b> ${plan.why}</p><div class="row"><button class="btn" data-act="logWk">Log session</button></div>`;
-R.fit=()=>{
-  const w=ld('wk',[]),s=ld('sess',[]),pr={};s.forEach(x=>{if(x.w>(pr[x.n]||0))pr[x.n]=x.w});
-  return hd('FITNESS','Workouts','Starter workout builder, exercise logger with PR tracking, and rest timer.')+
-  `<div class="card coach"><h2>Build my workout</h2><div class="row"><select id="wl"><option value="home">At home</option><option value="gym">At the gym</option><option value="out">Outdoors</option></select><select id="wt"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button class="btn" data-act="gen">Build my workout</button></div><div id="wo">${plan?woHTML():''}</div></div>
-  <div class="card"><h2>Log an exercise</h2><div class="row"><input id="xn" list="xl" placeholder="Exercise (search)" value="${esc(pre)}"><datalist id="xl">${ALLX.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><input id="xs" type="number" placeholder="Sets" style="width:70px"><input id="xr" type="number" placeholder="Reps" style="width:70px"><input id="xw" type="number" placeholder="kg" style="width:80px"><button class="btn" data-act="addX">Add</button><a href="#lib"><button class="btn s">Browse library</button></a></div><div class="row"><span class="m sm">Rest timer:</span>${[60,90,120,180].map(n=>`<button class="btn s" data-act="rest" data-n="${n}">${n}s</button>`).join('')}<b id="rt2" style="color:var(--g)"></b></div>${s.filter(x=>x.d==day()).map(x=>`<div class="li"><span>${esc(x.n)} · ${x.s}×${x.r}${x.w?' @ '+x.w+' kg':''}${x.w&&x.w==pr[x.n]?' <span class="tag g">PR</span>':''}</span><button class="btn x" data-act="delX" data-i="${x.i}">✕</button></div>`).join('')||'<div class="empty">Nothing logged today.</div>'}</div>
-  <div class="card"><h2>Workout log</h2>${w.length?w.slice(-10).reverse().map(x=>`<div class="li"><span>${x.d} · <b>${x.f}</b> · ${x.l}</span><span class="m sm">${x.n} exercises</span></div>`).join(''):'<div class="empty">No sessions logged yet.</div>'}</div>`;
+/* 5. WORKOUT BUILDER, EXERCISE LOG & EXERCISE LIBRARY */
+const EX={
+ home:{Upper:['Push-ups','Dumbbell rows','Pike push-ups','Dumbbell shoulder press','Dumbbell curls','Chair dips','Plank'],Lower:['Goblet squats','Dumbbell Romanian deadlifts','Reverse lunges','Glute bridges','Step-ups','Calf raises','Wall sit']},
+ gym:{Upper:['Bench press','Barbell row','Overhead press','Lat pulldown','Incline dumbbell press','Cable curls','Triceps pushdown'],Lower:['Back squat','Romanian deadlift','Leg press','Walking lunges','Leg curl','Hip thrust','Calf raises']},
+ out:{Upper:['Push-ups','Pull-ups','Bench dips','Inverted rows','Pike push-ups','Plank','Diamond push-ups'],Lower:['Hill sprints','Walking lunges','Bodyweight squats','Bench step-ups','Broad jumps','Brisk incline walk','Calf raises']}
+};
+function defaultPlanExercise(name){
+ const hold=/plank|wall sit|hang|savasana|stretch|pose|mobility/i.test(name);
+ const cardio=/run|sprint|walk|cycling|rowing|swimming|hiking|rucking|jump rope|basketball|soccer|hockey|tennis|kayaking|climbing|boxing|battle ropes|tabata|emom|amrap/i.test(name);
+ return {name,sets:3,reps:hold?'30–45 sec':cardio?'30–60 sec':'8–12',rest:hold?45:cardio?60:90,kind:hold||cardio?'time':'reps'};
+}
+function ensurePlan(){
+ if(!plan||!Array.isArray(plan.exercises)){plan={id:Date.now(),name:'My workout',location:'Home',duration:30,goal:'Muscle building',exercises:[]};sv('workoutDraft',plan)}
+ return plan;
+}
+function woHTML(){
+ const p=ensurePlan();
+ if(!p.exercises.length)return '<div class="empty">Your workout is empty. Generate a starter plan or add exercises from the library.</div>';
+ return '<div class="small" style="margin:4px 0 10px">Set your sets, reps or hold time, and rest after each exercise. Rest is part of the workout plan.</div>'+
+ p.exercises.map((x,i)=>'<div class="plan-exercise"><div class="plan-exercise-name"><b>'+esc(x.name)+'</b><button class="btn s" data-act="openExercise" data-n="'+esc(x.name)+'">Exercise guide ↗</button></div><label class="field">Sets<input type="number" min="1" max="20" data-plan-field="sets" data-i="'+i+'" value="'+(+x.sets||3)+'"></label><label class="field">'+(x.kind==='time'?'Duration':'Reps')+'<input data-plan-field="reps" data-i="'+i+'" value="'+esc(x.reps||'8–12')+'"></label><label class="field">Rest after<select data-plan-field="rest" data-i="'+i+'">'+[30,45,60,75,90,120,150,180,240,300].map(n=>'<option value="'+n+'" '+(+x.rest===n?'selected':'')+'>'+n+' sec</option>').join('')+'</select></label><button class="btn x" data-act="removePlanExercise" data-i="'+i+'" aria-label="Remove exercise">✕</button></div>').join('');
+}
+R.builder=()=>{
+ const p=ensurePlan(),saved=ld('workoutPlans',[]);
+ return hd('FITNESS','Workout Builder','Create a structured workout with sets, reps, exercise order and planned rest between sets.')+
+ '<div class="fitness-grid"><div><div class="card coach"><div class="ey">BUILD A SESSION</div><div class="workout-tools">'+
+ '<label class="field">Workout name<input id="workoutName" value="'+esc(p.name||'My workout')+'" placeholder="e.g. Upper-body strength"></label>'+
+ '<label class="field">Location<select id="wl"><option value="home" '+(p.location==='Home'?'selected':'')+'>At home</option><option value="gym" '+(p.location==='Gym'?'selected':'')+'>At the gym</option><option value="out" '+(p.location==='Outdoors'?'selected':'')+'>Outdoors</option></select></label>'+
+ '<label class="field">Session length<select id="wt">'+[20,30,45,60,75,90].map(n=>'<option value="'+n+'" '+(+p.duration===n?'selected':'')+'>'+n+' minutes</option>').join('')+'</select></label>'+
+ '<label class="field">Training focus<select id="workoutGoal">'+['Muscle building','Strength','General fitness','Endurance','Mobility'].map(g=>'<option '+((p.goal||'Muscle building')===g?'selected':'')+'>'+g+'</option>').join('')+'</select></label>'+
+ '</div><div class="row"><button class="btn" data-act="gen">Generate starter workout</button><button class="btn s" data-act="clearPlan">Clear exercises</button></div>'+
+ '<div class="row"><input id="builderExercise" list="builderExerciseList" placeholder="Search and add an exercise…" style="flex:1;min-width:210px"><datalist id="builderExerciseList">'+ALLX.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><button class="btn" data-act="addPlanExercise">Add exercise</button><a href="#lib"><button class="btn s">Browse exercise library</button></a></div>'+
+ '<div id="wo">'+woHTML()+'</div><div class="row"><button class="btn" data-act="saveWorkout">Save workout</button><button class="btn" data-act="startWorkout">Start workout &amp; log →</button></div>'+
+ '<p class="tiny">Rest guidance: roughly 2–3 minutes for challenging strength sets, 60–120 seconds for most muscle-building sets, and 30–60 seconds for lighter isolation or timed work. Adjust based on breathing, technique and recovery.</p></div>'+
+ '<div class="card"><h2>Saved workouts</h2>'+(saved.length?saved.slice().reverse().map(x=>'<div class="li"><span><b>'+esc(x.name||'Workout')+'</b><span class="sm m"> · '+esc(x.location||'')+' · '+(x.exercises||[]).length+' exercises</span></span><span class="row" style="margin:0"><button class="btn s" data-act="loadWorkout" data-id="'+esc(x.id)+'">Load</button><button class="btn x" data-act="deleteWorkout" data-id="'+esc(x.id)+'">✕</button></span></div>').join(''):'<div class="empty">Save a workout to keep it here for next time.</div>')+'</div></div>'+
+ '<div><div class="card"><h2>How to structure a workout</h2><div class="li"><span><b>1. Warm up</b><div class="sm m">5–10 minutes of easy movement and lighter practice sets.</div></span></div><div class="li"><span><b>2. Big compound lifts first</b><div class="sm m">Place demanding multi-joint movements before smaller accessory exercises.</div></span></div><div class="li"><span><b>3. Rest with intention</b><div class="sm m">Recover enough to repeat good-quality reps; longer rests for heavy sets.</div></span></div><div class="li"><span><b>4. Progress gradually</b><div class="sm m">Add reps or load over time while keeping technique controlled.</div></span></div></div>'+
+ '<div class="card"><h2>Recent workout sessions</h2>'+ld('wk',[]).slice(-5).reverse().map(x=>'<div class="li"><span>'+esc(x.d)+' · <b>'+esc(x.f||x.name||'Workout')+'</b></span><span class="sm m">'+(x.n||0)+' exercises</span></div>').join('')+'<div class="tiny">Completed sessions appear here as they are logged.</div></div></div></div>';
+};
+R.fit=()=>R.builder();
+R.elog=()=>{
+ const logs=ld('sess',[]),todayLogs=logs.filter(x=>x.d===day()),workouts=ld('wk',[]),active=ld('activeWorkout',null),pr={};
+ logs.forEach(x=>{if(x.w>(pr[x.n]||0))pr[x.n]=x.w});
+ return hd('FITNESS','Exercise Log','Record sets, reps, weights and workout sessions. Use the rest timer between sets.')+
+ (active?'<div class="card coach"><div class="between"><div><div class="ey">ACTIVE SESSION</div><h2>'+esc(active.name||'Workout')+'</h2><div class="sm m">'+esc(active.location||'')+' · '+(active.exercises||[]).length+' planned exercises</div></div><button class="btn" data-act="completeWorkout">Finish workout</button></div>'+((active.exercises||[]).map((x,i)=>'<div class="active-workout-item"><span><b>'+(i+1)+'. '+esc(x.name)+'</b><div class="sm m">'+(+x.sets||3)+' sets × '+esc(x.reps||'8–12')+' · rest '+(+x.rest||90)+' sec</div></span><span class="row" style="margin:0"><button class="btn s" data-act="rest" data-n="'+(+x.rest||90)+'">Rest '+(+x.rest||90)+'s</button><button class="btn s" data-act="useEx" data-n="'+esc(x.name)+'">Log exercise</button></span></div>').join(''))+'</div>':'')+
+ '<div class="fitness-grid"><div><div class="card"><h2>Log an exercise</h2><div class="row"><input id="xn" list="xl" placeholder="Exercise (search)" value="'+esc(pre)+'" style="flex:1;min-width:180px"><datalist id="xl">'+ALLX.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><button class="btn s" data-act="openExercise" data-n="'+esc(pre||'Push-ups')+'">View guide</button></div><div class="row"><label class="field">Sets<input id="xs" type="number" min="1" value="3"></label><label class="field">Reps<input id="xr" type="number" min="0" placeholder="e.g. 10"></label><label class="field">Weight (kg)<input id="xw" type="number" min="0" step="0.5" placeholder="Bodyweight / load"></label><button class="btn" data-act="addX">Save exercise</button></div><div class="row"><span class="m sm">Rest timer:</span>'+[30,45,60,90,120,180].map(n=>'<button class="btn s" data-act="rest" data-n="'+n+'">'+n+'s</button>').join('')+'<b id="rt2" style="color:var(--g)"></b></div></div>'+
+ '<div class="card"><h2>Today’s exercise entries</h2>'+(todayLogs.length?todayLogs.slice().reverse().map(x=>'<div class="li"><span><b>'+esc(x.n)+'</b> · '+x.s+'×'+x.r+(x.w?' @ '+x.w+' kg':'')+(x.w&&x.w==pr[x.n]?' <span class="tag g">PR</span>':'')+'</span><button class="btn x" data-act="delX" data-i="'+x.i+'">✕</button></div>').join(''):'<div class="empty">Nothing logged today. Add a set above or start a saved workout.</div>')+'</div></div>'+
+ '<div><div class="card"><h2>Personal records</h2>'+(Object.keys(pr).length?Object.entries(pr).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([n,w])=>'<div class="li"><span>'+esc(n)+'</span><b>'+w+' kg</b></div>').join(''):'<div class="empty">Weighted records appear as you log exercises.</div>')+'</div>'+
+ '<div class="card"><h2>Workout history</h2>'+(workouts.length?workouts.slice().reverse().slice(0,15).map(x=>'<div class="li"><span>'+esc(x.d)+' · <b>'+esc(x.name||x.f||'Workout')+'</b><div class="sm m">'+esc(x.location||x.l||'')+' · '+(x.n||0)+' exercises</div></span></div>').join(''):'<div class="empty">No completed workouts yet.</div>')+'</div></div></div>';
 };
 
 const LIB={'Chest':'Barbell bench press|Incline barbell bench press|Decline bench press|Dumbbell bench press|Incline dumbbell press|Dumbbell fly|Cable crossover|Pec deck|Machine chest press|Push-ups|Diamond push-ups|Chest dips',
