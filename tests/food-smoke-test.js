@@ -37,6 +37,9 @@ function extractFunction(name) {
   throw new Error('Unclosed function: ' + name);
 }
 
+const htmlPathIndex = path.join(__dirname, '..', 'index.html');
+const indexHtml = fs.readFileSync(htmlPathIndex, 'utf8');
+
 const context = {
   console, Date, Map, Set, Math, Number, String, Array, Object, RegExp, JSON,
   encodeURIComponent,
@@ -65,6 +68,7 @@ vm.createContext(context);
 for (const name of [
   'parseCSV', 'nValue', 'compositionNutrition', 'matches', 'searchOnline',
   'friendlyCNFName', 'aliasesForCNFFood', 'friesConceptInQuery', 'expandOnlineQuery',
+  'foodPhotoSearchTerm', 'isValidFoodPhotoCandidate',
   'foodTypeFor', 'recordMatchesBrand', 'recordMatchesType',
   'parseServingGrams', 'servingsFor', 'isFrenchLanguageProduct',
   'frenchCompanyForProduct', 'productNameForDisplay', 'mapOFFProduct'
@@ -110,6 +114,15 @@ assert(context.matches(apple, 'apple'), 'Basic apple search did not match.');
 assert(context.matches(apple, 'apples'), 'Apple plural alias search did not match.');
 assert(context.matches(rice, 'rice'), 'Basic rice search did not match.');
 assert(context.matches(rice, 'white rice'), 'Rice alias search did not match.');
+const applePhotoTerm = context.foodPhotoSearchTerm({name:'Apple, raw, with skin',category:'Fruits and fruit juices'});
+assert(applePhotoTerm.toLowerCase() === 'apple', 'Apple photo search should use its core food name.');
+const fruitPhoto = {title:'File:Red apple on white background.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://upload.wikimedia.org/apple.jpg',extmetadata:{}}]};
+assert(context.isValidFoodPhotoCandidate(fruitPhoto,'apple'), 'Relevant apple image should be accepted.');
+const pdfPhoto = {title:"File:Farmers Bulletin Food for children.pdf",imageinfo:[{mime:'application/pdf',thumburl:'https://example.invalid/book.jpg',extmetadata:{}}]};
+assert(!context.isValidFoodPhotoCandidate(pdfPhoto,'apple'), 'PDF food bulletin must never be offered as an apple photo.');
+const irrelevantImage = {title:'File:Cat on a sofa.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://upload.wikimedia.org/cat.jpg',extmetadata:{}}]};
+assert(!context.isValidFoodPhotoCandidate(irrelevantImage,'apple'), 'Unrelated image must not be offered for an apple.');
+
 const fries = starter.foods.find(x => x.code === '6516');
 assert(fries, 'Frozen shoestring French fries starter variant is missing.');
 assert(context.matches(fries, 'french fries'), 'French fries phrase search did not match the frozen generic variant.');
@@ -177,6 +190,26 @@ assert(source.includes('<h3>Macronutrient targets</h3>') && !source.includes('Ma
 assert(source.includes("const SUPPLEMENTAL_CATALOGUE_URL='./data/supplemental-foods-cofid-2021.json'") &&
   source.includes('await installSupplementalCatalogue()'),
   'Supplemental CoFID basmati foods are not loaded on app startup.');
+assert(!indexHtml.includes("R.food=()=>hd('NUTRITION','Search Food','Find generic and branded foods, inspect their nutrient labels, adjust portions and log them to your diary.')"),
+  'Duplicate Search Food header should not be rendered above the food workspace.');
+assert(indexHtml.includes("R.food=()=>'<iframe class=\"food-frame\""),
+  'Search Food route should render the food workspace without its duplicate header.');
+assert(html.includes('<button class="on" data-tab="search">Search food</button><button data-tab="history">All history</button>'),
+  'Food Diary navigation button should be removed between Search Food and All History.');
+assert(!html.includes('<button data-tab="diary">Food diary</button>'),
+  'Food Diary tab still appears inside the Search Food workspace.');
+assert(source.includes('filetype:bitmap -filemime:pdf -filemime:djvu') && source.includes('iiprop=url|mime|extmetadata'),
+  'Wikimedia Commons search must request bitmap-only image files and MIME metadata.');
+assert(source.includes('isValidFoodPhotoCandidate(p,term)'),
+  'Commons results must be relevance-checked before they are offered as photos.');
+assert(source.includes('id="retryCNFImport"') && source.includes('autoInstallFullCNF(true)'),
+  'A previous failed CNF download needs a manual retry button.');
+assert(source.includes("put('cnfAutoInstallError',state.cnfAutoError)"),
+  'CNF download errors should persist across page reloads instead of silently disappearing.');
+assert(source.includes("Fruit: '+fruitCount.toLocaleString()+' · Vegetables: '+vegetableCount.toLocaleString()"),
+  'Fruit and vegetable catalogue counts should be visible.');
+assert(source.includes('data-food-type="Fruit"') && source.includes('data-food-type="Vegetables"'),
+  'Quick browse controls for all fruits and vegetables are missing.');
 assert(source.includes('await installStarterCatalogue()'),
   'Starter catalogue is not loaded during app startup.');
 assert(source.includes("state.starterCatalogueError?"),
@@ -349,6 +382,11 @@ assert(source.includes('rec.customData||rec.nutrients||{}'),
     fullCNFAutoInstall: 'pass',
     desktopUnifiedResults: 'pass',
     macroPercentageSummary: 'pass',
+    duplicateSearchHeaderRemoved: 'pass',
+    foodDiaryTabRemoved: 'pass',
+    commonsImageMIMEAndRelevance: 'pass',
+    failedCNFAutoRetryVisible: 'pass',
+    fruitVegetableBrowseControls: 'pass',
     starterFoodCount: starter.foods.length,
     canadianBrandGroups: groups.length,
     brandEntries: entries.length,
