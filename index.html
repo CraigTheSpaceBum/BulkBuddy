@@ -866,7 +866,18 @@ function recipeSyncDraftFromForm(){
   recipeDraft.instructions=$('#recipeInstructions')?.value||recipeDraft.instructions||'';
   recipeDraft.image=val('recipeImageUrl')||recipeDraft.image||'';
 }
-function recipeModalRender(){recipeSyncDraftFromForm();const panel=$('#recipeModalPanel');if(panel)panel.innerHTML=recipeModalHtml();recipeUpdateModalNutrition()}
+function recipeModalRender(){
+  recipeSyncDraftFromForm();
+  const searchQuery=val('recipeFoodSearch');
+  const panel=$('#recipeModalPanel');
+  if(panel){
+    panel.innerHTML=recipeModalHtml();
+    const input=$('#recipeFoodSearch');if(input)input.value=searchQuery;
+    const results=$('#recipeFoodResults');
+    if(results&&recipeSearchResults.length)results.innerHTML=recipeFoodResultHtml();
+  }
+  recipeUpdateModalNutrition();
+}
 function recipeUpdateModalNutrition(){
   const d=recipeDraft;if(!d)return;
   const yieldCount=Math.max(1,+($('#recipeYield')?.value||d.yield)||1),html=recipeNutritionHtml(d.items||[],yieldCount),old=$('#recipeNutritionSummary');
