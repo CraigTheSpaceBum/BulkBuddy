@@ -751,6 +751,10 @@ function recipePerServing(totals,yieldCount){
   RECIPE_NUTRIENTS.forEach(k=>out[k]=totals[k]===null?null:totals[k]/n);
   return out;
 }
+function recipeMealDbApiBase(providers={}){
+  const key=String(providers.themealdbKey||'1').trim()||'1';
+  return 'https://www.themealdb.com/api/json/v1/'+encodeURIComponent(key);
+}
 function recipeMapMealDB(meal){
   if(!meal)return null;
   const ingredients=[];
@@ -942,13 +946,13 @@ function recipeSaveExternal(index){
 async function recipeDiscover(){
   const query=val('recipeDiscoverQuery'),source=val('recipeDiscoverSource')||'All',cuisine=val('recipeDiscoverCuisine')||'All',meal=val('recipeDiscoverMeal')||'All',diet=val('recipeDiscoverDiet')||'All',maxTime=val('recipeDiscoverTime');
   if(!query&&cuisine==='All'&&meal==='All')return toast('Enter a dish, ingredient or choose a cuisine / meal type.');
-  const providers=recipeProviderSettings||ld('recipeProviders',{});recipeDiscoveryBusy=true;recipeDiscoveryMessage='Searching recipe sources…';recipeDiscoverResults=[];recipeDiscoverRender();
+  const providers=recipeProviderSettings||ld('recipeProviders',{}),mealDbBase=recipeMealDbApiBase(providers);recipeDiscoveryBusy=true;recipeDiscoveryMessage='Searching recipe sources…';recipeDiscoverResults=[];recipeDiscoverRender();
   const jobs=[];
   if(source==='All'||source==='TheMealDB'){
     jobs.push({name:'TheMealDB',promise:(async()=>{
-      let url='https://www.themealdb.com/api/json/v1/1/search.php?s='+encodeURIComponent(query);
-      if(!query&&cuisine!=='All')url='https://www.themealdb.com/api/json/v1/1/filter.php?a='+encodeURIComponent(cuisine);
-      else if(!query&&meal!=='All')url='https://www.themealdb.com/api/json/v1/1/filter.php?c='+encodeURIComponent(meal);
+      let url=mealDbBase+'/search.php?s='+encodeURIComponent(query);
+      if(!query&&cuisine!=='All')url=mealDbBase+'/filter.php?a='+encodeURIComponent(cuisine);
+      else if(!query&&meal!=='All')url=mealDbBase+'/filter.php?c='+encodeURIComponent(meal);
       const response=await fetch(url);if(!response.ok)throw new Error('TheMealDB HTTP '+response.status);
       const data=await response.json();return(data.meals||[]).map(recipeMapMealDB).filter(Boolean);
     })()});
@@ -1019,7 +1023,7 @@ R.rcp=()=>{
     '<div class="recipe-field"><label>Max prep time (min)</label><input id="recipeDiscoverTime" type="number" min="0" placeholder="Any"></div></div>'+
     '<div class="recipe-field" style="max-width:220px;margin-top:9px"><label>Sort results</label><select id="recipeDiscoverSort"><option value="relevance">Relevance</option><option value="fastest">Fastest first</option><option value="protein">Highest protein</option><option value="calories">Lowest calories</option><option value="name">Name</option></select></div>'+
     '<div class="recipe-source-row"><span class="tag g">TheMealDB · no key</span><span class="tag">Edamam · API key</span><span class="tag">Spoonacular · API key</span></div>'+
-    '<details style="margin-top:12px"><summary style="cursor:pointer">Connect more recipe websites (optional)</summary><p class="sm m">Edamam indexes recipes from hundreds of web sources. Spoonacular provides a separate recipe database. Keys are stored only in this browser and sent directly to the provider when you search.</p><div class="recipe-form-grid"><div class="recipe-field"><label for="recipeEdamamId">Edamam App ID</label><input id="recipeEdamamId" value="'+esc(recipeProviderSettings.edamamId||'')+'" placeholder="App ID"></div><div class="recipe-field"><label for="recipeEdamamKey">Edamam App Key</label><input id="recipeEdamamKey" type="password" value="'+esc(recipeProviderSettings.edamamKey||'')+'" placeholder="App key"></div><div class="recipe-field" style="grid-column:1/-1"><label for="recipeSpoonKey">Spoonacular API Key</label><input id="recipeSpoonKey" type="password" value="'+esc(recipeProviderSettings.spoonacularKey||'')+'" placeholder="API key"></div></div><div class="row"><button class="btn s" data-act="recipeSaveProviderKeys">Save API connections</button><a target="_blank" rel="noopener" href="https://developer.edamam.com/">Edamam access</a><a target="_blank" rel="noopener" href="https://spoonacular.com/food-api">Spoonacular access</a></div></details>'+
+    '<details style="margin-top:12px"><summary style="cursor:pointer">Connect more recipe websites (optional)</summary><p class="sm m">TheMealDB's free key 1 is a test key; configure your supporter key for public use. Edamam indexes recipes from web sources. Spoonacular provides a separate recipe database. Keys are stored only in this browser and sent directly to providers when you search.</p><div class="recipe-form-grid"><div class="recipe-field"><label for="recipeMealDbKey">TheMealDB API Key (default 1)</label><input id="recipeMealDbKey" type="password" value="'+esc(recipeProviderSettings.themealdbKey||'')+'" placeholder="Optional supporter key"></div><div class="recipe-field"><label for="recipeEdamamId">Edamam App ID</label><input id="recipeEdamamId" value="'+esc(recipeProviderSettings.edamamId||'')+'" placeholder="App ID"></div><div class="recipe-field"><label for="recipeEdamamKey">Edamam App Key</label><input id="recipeEdamamKey" type="password" value="'+esc(recipeProviderSettings.edamamKey||'')+'" placeholder="App key"></div><div class="recipe-field" style="grid-column:1/-1"><label for="recipeSpoonKey">Spoonacular API Key</label><input id="recipeSpoonKey" type="password" value="'+esc(recipeProviderSettings.spoonacularKey||'')+'" placeholder="API key"></div></div><div class="row"><button class="btn s" data-act="recipeSaveProviderKeys">Save API connections</button><a target="_blank" rel="noopener" href="https://developer.edamam.com/">Edamam access</a><a target="_blank" rel="noopener" href="https://spoonacular.com/food-api">Spoonacular access</a></div></details>'+
     '<div id="recipeDiscoverResults" style="margin-top:12px">'+(recipeDiscoveryMessage?'<p class="sm m">'+esc(recipeDiscoveryMessage)+'</p>':'<div class="empty">Search to discover recipes from TheMealDB, Edamam and Spoonacular.</div>')+'</div></div>';
   return hd('NUTRITION','Recipes','Build recipes from your food database, calculate nutrition, save photos and discover recipes from across the web.',
     '<button class="btn g" data-act="recipeOpen">＋ New recipe</button>')+
@@ -1174,7 +1178,7 @@ const A={
   recipeSaveExternal:e=>recipeSaveExternal(+e.dataset.i),
   recipeDiscover:()=>recipeDiscover(),
   recipeSaveProviderKeys:()=>{
-    recipeProviderSettings={edamamId:val('recipeEdamamId'),edamamKey:val('recipeEdamamKey'),spoonacularKey:val('recipeSpoonKey')};
+    recipeProviderSettings={themealdbKey:val('recipeMealDbKey'),edamamId:val('recipeEdamamId'),edamamKey:val('recipeEdamamKey'),spoonacularKey:val('recipeSpoonKey')};
     sv('recipeProviders',recipeProviderSettings);toast('Recipe-source connections saved in this browser.');show();
   },
   loadDemo:()=>{sv('targets',{k:2700,p:160,c:320,f:90,w:2500});sv('food',[{i:1,d:day(),n:'Eggs, toast & milk',m:'Breakfast',k:520,p:32,c:48,f:20},{i:2,d:day(),n:'Chicken & rice bowl',m:'Lunch',k:640,p:52,c:78,f:12},{i:3,d:day(),n:'Beef pasta',m:'Dinner',k:680,p:44,c:79,f:26}]);sv('vitals',[{k:'Weight',v:'68.4',src:'ZoeTouch scale',d:day()},{k:'Resting heart rate',v:'62',src:'Smartwatch / band',d:day()}]);sv('water',{[day()]:1600});toast('Demo data loaded');show()},
