@@ -42,7 +42,7 @@ const context = {
 vm.createContext(context);
 for (const name of [
   'recipeNutrient', 'recipeItemGrams', 'recipeNutrientTotals',
-  'recipePerServing', 'recipeMapMealDB', 'recipeMapEdamamHit',
+  'recipePerServing', 'recipeMealDbApiBase', 'recipeMapMealDB', 'recipeMapEdamamHit',
   'recipeMapSpoonacular', 'recipeFilterAndSort'
 ]) vm.runInContext(extractFunction(name), context, { filename: name + '.js' });
 
@@ -76,6 +76,9 @@ const per = context.recipePerServing(total.totals, 2);
 assert(Math.abs(per.k - total.totals.k / 2) < .001, 'Per-serving energy must divide the whole recipe by yield.');
 const partial = context.recipeNutrientTotals([{...eggItem, per100:{k:143,p:null}}]);
 assert(partial.totals.p === null, 'Unknown nutrients must stay unknown, not be converted to zero.');
+
+assert(context.recipeMealDbApiBase({themealdbKey:'abc123'}) === 'https://www.themealdb.com/api/json/v1/abc123', 'Configured TheMealDB key must be used in API URLs.');
+assert(context.recipeMealDbApiBase({}) === 'https://www.themealdb.com/api/json/v1/1', 'TheMealDB should default to the free test key when no key is configured.');
 
 const meal = context.recipeMapMealDB({
   idMeal: '123', strMeal: 'Test chicken bowl', strMealThumb: 'https://www.themealdb.com/images/test.jpg',
@@ -118,8 +121,9 @@ assert(context.recipeFilterAndSort(catalog,{source:'Spoonacular'}).length === 1,
 
 assert(html.includes('id="recipeModal"') && html.includes('data-act="recipeOpen"'), 'New Recipe must open the popup modal from the page header.');
 assert(html.includes('id="recipeFoodSearch"') && html.includes("recipeFoodCall(online?'searchProducts':'search'"), 'Recipe ingredients must use the existing food search API.');
-assert(html.includes('https://www.themealdb.com/api/json/v1/1/search.php') && html.includes('https://api.edamam.com/api/recipes/v2') && html.includes('https://api.spoonacular.com/recipes/complexSearch'), 'Recipe discovery must support all configured recipe sources.');
+assert(html.includes("'https://www.themealdb.com/api/json/v1/'+encodeURIComponent(key)") && html.includes("+'/search.php?s='") && html.includes('https://api.edamam.com/api/recipes/v2') && html.includes('https://api.spoonacular.com/recipes/complexSearch'), 'Recipe discovery must support all configured recipe sources.');
 assert(html.includes('recipePhotoUpload') && html.includes('recipeDiscoverSort'), 'Recipe photos and discovery sorting controls must be present.');
+assert(html.includes('id="recipeMealDbKey"') && html.includes('recipeProviderSettings.themealdbKey'), 'TheMealDB key configuration must be available and persisted locally.');
 assert(html.includes('bulkbuddy-food-api-ready') && foodHtml.includes('bulkbuddy-food-api-ready'), 'The embedded food library must signal when its catalogue is ready before recipe searches run.');
 
 process.stdout.write('Recipe Builder regression tests passed.\n');
