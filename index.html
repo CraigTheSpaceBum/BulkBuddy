@@ -524,7 +524,7 @@ R.plan=()=>{
     }
     cal+='</div>';
     return hd('NUTRITION','Meal Planner','Plan your meals across the week or month, then build a grocery list from planned recipes.')+modeButtons+
-      '<div class="row"><button class="btn s" data-act="planMonth" data-n="-1">◀ Previous</button><b>'+base.toLocaleDateString('en-CA',{month:'long',year:'numeric'})+'</b><button class="btn s" data-act="planMonth" data-n="1">Next ▶</button><button class="btn s" data-act="planMonth" data-n="0">This month</button><button class="btn" data-act="planList">Shopping list from month</button></div>'+
+      '<div class="row"><button class="btn s" data-act="planMonth" data-n="-1">◀ Previous</button><b>'+base.toLocaleDateString('en-CA',{month:'long',year:'numeric'})+'</b><button class="btn s" data-act="planMonth" data-n="1">Next ▶</button><button class="btn s" data-act="planMonth" data-n="0">This month</button><button class="btn" data-act="planMonthList">Shopping list from month</button></div>'+
       '<div class="card"><h2>Monthly meal calendar</h2><p class="sm m">Select any date to edit breakfast, lunch, dinner and snacks. Planned recipes are shown on each day.</p>'+cal+'</div>'+selectedEditor;
   }
   const weekCards='<div class="grid">'+ds.map(d=>{const k=d.toLocaleDateString('en-CA'),m=mp[k]||{},kc=MEALS.reduce((s,n)=>{const r=rc.find(x=>x.id==m[n]);return s+(r?+r.k||0:0)},0);return'<div class="card '+(k==day()?'plan-detail':'')+'"><h2>'+d.toLocaleDateString('en-CA',{weekday:'short'})+' '+d.getDate()+(k==day()?' <span class="tag g">Today</span>':'')+'</h2>'+MEALS.map(n=>'<div class="sm m">'+n+'</div><select data-ch="mp" data-d="'+k+'" data-m="'+n+'" style="width:100%">'+op(m[n])+'</select>').join('')+'<div class="sm m" style="margin-top:6px">'+(kc?kc+' kcal planned':'No macros')+'</div></div>'}).join('')+'</div>';
@@ -678,6 +678,13 @@ const A={
   agent:e=>{agent=e.dataset.a;show()},
   ask:()=>{const q=val('q');if(!q)return;const c=$('#chat');c.insertAdjacentHTML('beforeend',`<p class="u">${esc(q)}</p><p>${esc(reply(q))}</p>`);$('#q').value='';c.scrollTop=c.scrollHeight},
   saveS:()=>{const s=ld('set',{});s.pc=val('sp');s.st=val('ss');s.bd=val('sb');sv('set',s);toast('Saved')},
+  importBackup:()=>$('#backupFile').click(),
+  offerToList:e=>{const x=ld('foodOffers',[])[+e.dataset.i];if(!x)return;const a=ld('list',[]),t=x.name+(x.store?' — '+x.store:'');if(!a.some(v=>v.t.toLowerCase()==t.toLowerCase())){a.push({t,e:''});sv('list',a);toast('Offer added to shopping list')}else toast('Already on shopping list')},
+  planView:e=>{planView=e.dataset.v;show()},
+  planMonth:e=>{const n=+e.dataset.n;planMonthOffset=n===0?0:planMonthOffset+n;const d=new Date();if(n!==0)d.setDate(1);d.setMonth(d.getMonth()+planMonthOffset);planSelectedDate=d.toLocaleDateString('en-CA');show()},
+  planDay:e=>{planSelectedDate=e.dataset.d;show()},
+  planSelectedList:()=>{const m=ld('mp',{})[planSelectedDate]||{},rc=ld('rcp',[]),ls=[];MEALS.forEach(n=>{const r=rc.find(x=>x.id==m[n]);if(r)(r.ing||'').split('\n').forEach(l=>ls.push(l))});ls.length?addList(ls):toast('No planned recipes for this date')},
+  planMonthList:()=>{const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+planMonthOffset);const month=base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0'),mp=ld('mp',{}),rc=ld('rcp',[]),counts={};Object.keys(mp).filter(k=>k.startsWith(month)).forEach(k=>Object.values(mp[k]||{}).forEach(id=>{if(id)counts[id]=(counts[id]||0)+1}));const ls=[];rc.filter(r=>counts[r.id]).forEach(r=>(r.ing||'').split('\n').forEach(l=>ls.push(scl(l,counts[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('No planned recipes this month')},
   exp:()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>o[k]=ld(k.slice(4)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='personal-ai-os-export.json';a.click()},
   wipe:()=>openConfirm('Delete everything?','This will permanently erase all Personal AI OS data on this device.',()=>{Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>localStorage.removeItem(k));toast('All data deleted');show()})
 };
@@ -691,6 +698,7 @@ const C={
   pck:e=>{const c=ld('pcheck',{});c[e.dataset.i]=e.checked;sv('pcheck',c)},
   lib:()=>libRes(),
   ancFile:e=>{const f=e.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=[];r.result.split(/\r?\n/).slice(1).forEach(l=>{const m=l.match(/^(?:"([^"]*)"|([^,]*)),(\d+),(\w+),(\d+),(\d+)/);if(m)rows.push([m[1]||m[2],+m[3],m[4],+m[5],+m[6]])});if(!rows.length)return toast('Invalid ancestry CSV');sv('anc',rows);show()};r.readAsText(f)},
+  backupFile:e=>{const f=e.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Backup must contain a JSON object');const entries=Object.entries(data).map(([k,v])=>[k.startsWith('pai.')?k.slice(4):k,v]).filter(([k])=>/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(k)&&!['__proto__','constructor','prototype'].includes(k));if(!entries.length)throw new Error('No valid BulkBuddy data sections were found');openConfirm('Restore local backup?','This will replace '+entries.length+' matching data section(s) in this browser. Sections not present in the file will remain unchanged.',()=>{entries.forEach(([k,v])=>sv(k,v));toast('Backup restored');show()})}catch(err){toast('Import failed: '+(err.message||'Invalid backup'))}};reader.onerror=()=>toast('Could not read backup file');reader.readAsText(f)},
   rawFile:async e=>{const f=e.files[0];if(!f)return;const h=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());sv('raw',{name:f.name,size:f.size,fmt:(f.name.split('.').pop()||'unknown').toUpperCase(),date:day(),sha:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')});show()}
 };
 
@@ -699,6 +707,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{const t=e.target.closest('[data-ch]');if(t&&C[t.dataset.ch])C[t.dataset.ch](t)});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')A.ask()});
 addEventListener('hashchange',show);
+window.addEventListener('message',e=>{const frame=document.querySelector('.food-frame'),d=e.data||{};if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow||d.type!=='bulkbuddy-food-height'||!Number.isFinite(+d.height))return;frame.style.height=Math.max(900,Math.min(7000,Math.ceil(+d.height)+24))+'px'});
 show();tick();setInterval(tick,15000);
 </script>
 </body>
