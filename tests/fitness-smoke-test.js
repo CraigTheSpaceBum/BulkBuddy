@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 if (!scripts.length) throw new Error('No inline app script found.');
 const source = scripts[scripts.length - 1][1];
 new vm.Script(source, { filename: 'index.html:inline-script' });
@@ -15,7 +15,7 @@ function assert(value, message) {
   if (!value) throw new Error(message);
 }
 function extractFunction(name) {
-  const match = source.match(new RegExp('function ' + name + '\\\\([^\\\\n]*'));
+  const match = source.match(new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'));
   if (!match) throw new Error('Missing function: ' + name);
   const start = match.index, opening = source.indexOf('{', start);
   let depth = 0, quote = null, escaped = false;
@@ -23,11 +23,11 @@ function extractFunction(name) {
     const ch = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
+      else if (ch === '\\') escaped = true;
       else if (ch === quote) quote = null;
       continue;
     }
-    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '"' || ch === "'" || ch === '\`') { quote = ch; continue; }
     if (ch === '{') depth++;
     else if (ch === '}' && --depth === 0) return source.slice(start, i + 1);
   }
@@ -56,7 +56,7 @@ assert(source.includes('data-act="startWorkout"') && source.includes('data-act="
   'Workout session start / finish controls are missing.');
 assert(source.includes("sv('workoutPlans'") && source.includes("sv('workoutDraft'"),
   'Workout plans are not persisted locally.');
-assert(source.includes('data-act="rest" data-n="'+(+x.rest||90)+'"'),
+assert(source.includes("data-n=\"'+(+x.rest||90)+'\""),
   'Active workout does not use its configured rest duration.');
 
 // The Exercise Library includes search and opens a full detail page.
