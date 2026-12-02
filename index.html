@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Personal AI OS</title>
+<title>BulkBuddy | Personal Health &amp; Fitness Assistant</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✧</text></svg>">
 <style>
 :root{
@@ -93,6 +93,17 @@ th{color:var(--m);font-weight:600}
 .cbar-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:12px;background:#1d4038;color:var(--g)}
 .cbar-badge.over{background:#492323;color:var(--r)}
 .muscle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin:14px 0}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0}
+.month-head{font-size:11px;color:var(--m);text-align:center;padding:4px 0;font-weight:700}
+.month-cell{min-width:0;background:#0d1728;border:1px solid var(--ln);border-radius:10px;padding:7px;min-height:88px}
+.month-cell.muted{opacity:.42}
+.month-cell.selected{border-color:var(--b);box-shadow:inset 0 0 0 1px rgba(121,170,255,.3)}
+.month-cell button{border:0;background:none;color:var(--t);padding:0;width:100%;text-align:left;font:inherit;cursor:pointer}
+.month-cell button:focus-visible{outline:2px solid var(--b);outline-offset:3px;border-radius:5px}
+.month-num{display:block;font-size:12px;font-weight:800;margin-bottom:5px}
+.meal-chip{font-size:10px;color:#c3d3ec;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 4px;margin-top:2px;border-radius:4px;background:#1c2b43}
+.plan-detail{border-color:rgba(121,170,255,.4)}
+@media(max-width:560px){.month-grid{gap:3px}.month-cell{min-height:62px;padding:4px;border-radius:7px}.month-num{font-size:11px;margin-bottom:2px}.meal-chip{font-size:8px;padding:1px 2px}}
 .muscle-card{background:linear-gradient(145deg,#17233a,#111a2b);border:1px solid var(--ln);border-radius:15px;padding:16px;cursor:pointer;text-align:center;transition:transform .18s,border-color .18s,box-shadow .18s;display:flex;flex-direction:column;align-items:center;gap:8px}
 .muscle-card:hover{transform:translateY(-3px);border-color:var(--b);box-shadow:0 8px 24px rgba(121,170,255,.16)}
 .muscle-card h3{margin:0;font-size:14px;font-weight:700}
@@ -139,9 +150,9 @@ th{color:var(--m);font-weight:600}
         <div class="crumb-wrap">Personal AI OS / <b id="crumb">Dashboard</b></div>
       </div>
       <div class="pills">
-        <span class="pill online">● Local AI Online</span>
-        <span class="pill hide-sm">● Pi connected</span>
-        <span class="pill hide-sm">Cloud: opt-in</span>
+        <span class="pill">● Local-first prototype</span>
+        <span class="pill hide-sm">Connections: not configured</span>
+        <span class="pill hide-sm">Data stays in this browser</span>
       </div>
     </header>
     <main id="main"></main>
@@ -212,7 +223,7 @@ function cronoBar(label,val,target,unit,color=''){
   </div>`;
 }
 
-let cur='today',dnaTab='anc',snz=[],ring,plan=null,agent='Coordinator',pre='',wo=0,rtm,cmCb=null,libCat='',libEq='All';
+let cur='today',dnaTab='anc',snz=[],ring,plan=null,agent='Coordinator',pre='',wo=0,rtm,cmCb=null,libCat='',libEq='All',planMonthOffset=0,planSelectedDate=day(),planView='week';
 const R={};
 
 /* 1. DASHBOARD */
@@ -276,9 +287,10 @@ R.today=()=>{
     </div>
     <div class="card">
       <h2>Smart day planner</h2>
-      <div class="big" style="font-size:22px">❄ -4°C <span class="tag o" style="vertical-align:middle">Indoor advised</span></div>
-      <div class="li"><span>🏋 Strength session</span><span class="m sm">35 min</span></div>
-      <div class="li"><span>🍽 Meal prep</span><span class="m sm">High protein</span></div>
+      <div class="big" style="font-size:22px">${t.k?Math.max(0,Math.round(t.k-cal))+' kcal':'Set calorie target'}</div>
+      <div class="li"><span>Protein remaining</span><b>${t.p?Math.max(0,Math.round(t.p-pro))+' g':'Set target'}</b></div>
+      <div class="li"><span>Meals planned</span><b>${planned.length} / 4</b></div>
+      <div class="sm m" style="margin-top:7px">Weather and external recommendations appear here once a trusted provider is connected.</div>
     </div>
     <div class="card">
       <h2>Today's reminders</h2>
@@ -486,7 +498,7 @@ R.lib=()=>{
 };
 
 /* 6. NUTRITION */
-R.food=()=>hd('NUTRITION','Food Search & Diary','Food database, detailed nutrient labels, portion logging, history and Canadian flyer offers.')+'<iframe src="food.html" title="Food Search and Diary" style="width:100%;height:1900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
+R.food=()=>hd('NUTRITION','Food Search & Diary','Food database, detailed nutrient labels, portion logging, history and Canadian flyer offers.')+'<iframe class="food-frame" src="food.html" title="Food Search and Diary" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
 
 const STR=[['Chicken, rice & broccoli bowl','4','800 g chicken breast\n600 g cooked rice\n400 g broccoli\n2 tbsp olive oil','Cook chicken, steam broccoli, serve over rice.'],['Beef & potato hash','4','600 g ground beef\n800 g potatoes\n2 onions\n4 eggs','Brown beef, add diced potatoes and onion, top with eggs.'],['Egg scramble wraps','2','4 eggs\n2 tortillas\n50 g cheese','Scramble eggs, fold into wraps with cheese.'],['Peanut butter banana smoothie','1','1 banana\n2 tbsp peanut butter\n300 ml milk','Blend until smooth.']],MEALS=['Breakfast','Lunch','Dinner','Snack'],PS=['Plan recipes and shop','Wash and chop','Cook proteins','Cook carbs and veg','Portion into containers','Label with date','Cool, then refrigerate or freeze'];
 const scl=(l,f)=>{const m=l.match(/^(\d+(?:\.\d+)?)\s*(.*)/);return m?(Math.round(m[1]*f*10)/10)+' '+m[2]:l},addList=ls=>{const a=ld('list',[]);let n=0;ls.forEach(t=>{t=t.trim();if(t&&!a.some(x=>x.t.toLowerCase()==t.toLowerCase())){a.push({t,e:''});n++}});sv('list',a);toast(n+' items added to shopping list')},wdays=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-((d.getDay()+6)%7)+wo*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})};
@@ -571,7 +583,7 @@ function beep(){try{const a=beep.c||(beep.c=new AudioContext());[0,.3,.6].forEac
 function fire(t){const a=$('#alarm');a.innerHTML=`<b>⏰ ${esc(t)}</b><span><button class="btn" data-act="snooze" data-t="${esc(t)}">Snooze 10 min</button> <button class="btn s" data-act="dismiss">Done</button></span>`;a.hidden=false;beep();clearInterval(ring);ring=setInterval(beep,4000);try{if(Notification.permission=='granted')new Notification('Personal AI OS',{body:t})}catch(e){}}
 function tick(){const d=new Date(),hm=d.toTimeString().slice(0,5),k=d.toLocaleDateString('en-CA')+hm,w=d.getDay(),rs=ld('rem',[]);let ch=0;rs.forEach(r=>{if(!r.on||r.time!=hm||r.last==k)return;if(r.rep=='weekdays'&&(w<1||w>5)||r.rep=='weekends'&&w>0&&w<6)return;r.last=k;if(r.rep=='once')r.on=false;ch=1;fire(r.t)});if(ch){sv('rem',rs);if(cur=='sched'||cur=='today')show()}snz=snz.filter(s=>{if(Date.now()>=s.at){fire(s.t);return false}return true})}
 function show(){cur=(location.hash.slice(1)in P)?location.hash.slice(1):'today';$('#main').innerHTML=R[cur]();$('#crumb').textContent=P[cur][0];if(cur=='lib')libRes();document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p==cur));$('#side').classList.remove('open');window.scrollTo(0,0)}
-$('#side').innerHTML='<div class="brand"><span>AI</span>PERSONAL AI OS</div>'+G.map(g=>`<div class="lb">${g[0]}</div>`+g[1].map(i=>`<a href="#${i}" data-p="${i}">${P[i][1]} ${P[i][0]}</a>`).join('')).join('')+'<div class="foot">● LOCAL AI ONLINE<br>Qwen local · Cloud optional</div>';
+$('#side').innerHTML='<div class="brand"><span>BB</span><div>BULKBUDDY<div class="sm m" style="font-weight:500;letter-spacing:0">Personal health &amp; fitness workspace</div></div></div>'+G.map(g=>`<div class="lb">${g[0]}</div>`+g[1].map(i=>`<a href="#${i}" data-p="${i}">${P[i][1]} ${P[i][0]}</a>`).join('')).join('')+'<div class="foot">● LOCAL-FIRST PROTOTYPE<br>External services and device sync are not connected.</div>';
 
 function openConfirm(title,body,cb){$('#cmTitle').textContent=title;$('#cmBody').textContent=body;cmCb=cb;$('#confirmModal').classList.add('open')}
 const A={
