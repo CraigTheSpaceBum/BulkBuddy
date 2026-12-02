@@ -4,38 +4,61 @@
 
 ## Food Search & Diary
 
-The nutrition experience now uses a Cronometer-inspired workflow:
+Food search does not depend on importing CNF. Type a food, ingredient, barcode or brand and press **Search** to query Open Food Facts. Local favourites, custom foods and imported CNF records are searched alongside branded product results where available.
 
-1. Search the scrollable list across Health Canada generic foods, branded products and your own foods/meals.
-2. Select a result to open a dedicated food detail dialog.
-3. Set quantity, serving size, meal group and exact timestamp; the gram amount and nutrient totals update with the portion.
-4. Review the energy/macro summary, progress against your saved targets and the full available nutrient list with source attribution.
-5. Add it to the diary, then reopen an entry to edit the amount, serving, timestamp, meal or photo.
+The workflow is modelled on Cronometer's Add Food pattern:
 
-Product and meal imagery is shown where available. You can upload your own food/package/meal photo, search Wikimedia Commons for an image and inspect the attribution details, or remove/replace the photo. Uploaded images are resized and saved in the current browser.
+1. Browse the vertically scrollable search results with food photos, product names, brands, source and available nutrition previews.
+2. Select a result to open its food-detail dialog.
+3. Choose quantity, serving, meal group, timestamp and gram amount.
+4. Review energy, macro split, contribution to daily targets and all available nutrients with data-source labels.
+5. Add it to the diary; reopen logged items later to edit the serving, amount, meal, timestamp or photo.
 
-### Food catalogue
+### Branded product information
 
-- **Branded/barcoded foods:** searched from Open Food Facts, including product photos, brand, barcode and label nutrients where available.
-- **Canadian generic foods:** import Health Canada's **Canadian Nutrient File (CNF) 2026**. The official release lists 5,993 foods and up to 173 nutrients. Import the official ZIP or the extracted relational CSV tables from **Food Library**. CNF is stored in browser IndexedDB; the large dataset is not committed to this Git repository.
-- **Your foods and meals:** create, edit, duplicate and delete custom foods/recipes, including photos, serving weight and nutrient values.
-- **AI integration surface:** `window.BulkBuddyFoodAPI` exposes catalogue search/list/add/update/remove methods and a same-origin parent-frame message bridge. Official CNF records are read-only; an assistant can create an editable copy. Every custom mutation is locally audited.
+- A Canadian brand directory contains **202 company/brand entries (200 distinct brand names) across 59 manufacturer / retail / restaurant groups**, using the brands supplied for this project.
+- Choose a brand to query its product listings. Product records are returned by Open Food Facts; results are not fabricated catalogue entries.
+- Where the provider has the data, product details include images, barcode, brand, package size, label serving size, ingredient declaration, allergens, traces, categories, labels, countries, origin, manufacturing place, stores, Nutri-Score and NOVA group.
+- Branded nutrition values and package facts vary by product and source completeness. Missing fields remain “Not reported”; always check the physical label when accuracy matters.
 
-The application does **not** currently include a connected AI model. The food API is an integration surface for a future local AI runtime, not a claim that an assistant is already autonomously managing the catalogue. See [Food Library & Assistant API](docs/FOOD_LIBRARY_AI_API.md).
+### Custom foods, ingredients and recipes
+
+Open **My Foods & Ingredients** to create a standalone custom food, a reusable ingredient, or a recipe / meal. The editor supports a photo, brand / recipe owner, serving name and weight, notes, recipe yield and the tracked nutrient fields. The recipe ingredient builder can select entries from the local catalogue or search branded products online, then set the amount of each ingredient in grams. It calculates recipe nutrient values by weighting the ingredient snapshots; a nutrient is left unknown when one or more ingredients do not report it. Recipes and ingredients can be edited, copied, removed, searched and logged.
+
+### Canadian Nutrient File (CNF)
+
+Health Canada's **Canadian Nutrient File 2026** is an optional generic-food reference catalogue, not a requirement for food search. The official release contains 5,993 foods and up to 173 nutrients. Import the official ZIP or the relational CSV files in **Food Library**. The ZIP reader uses the optional `fflate` helper where available and has a native browser DEFLATE fallback; CSV parsing handles UTF-8 BOMs and quoted fields. CNF must still be explicitly imported in this browser; it is not preloaded. If the automatic download is blocked by browser/network CORS, use the official ZIP link and the manual ZIP / CSV picker. Search and custom food logging must continue to work without the CNF import.
+
+CNF is stored in browser IndexedDB (`BulkBuddyFoodLibrary`). The government data is not committed to Git. Imported CNF source rows remain read-only; changes should be saved as custom copies.
+
+### Food photography
+
+Product photos and nutrition / ingredient label images appear when a provider supplies them. You can also upload your own food, package or finished-meal photo, or search Wikimedia Commons for a freely licensed image with attribution information. User uploads are resized and stored locally in the current browser profile.
+
+### Assistant integration surface
+
+`window.BulkBuddyFoodAPI` exposes local `search`, `searchProducts`, `brands`, `list`, `add`, `update`, `remove` and `schema` methods, plus a same-origin parent-frame message bridge. Custom food / ingredient / recipe mutations are audited locally. Canonical CNF records are protected from direct update or deletion. This is an integration surface only: there is **not yet a connected local or cloud AI model** managing the library autonomously.
+
+See [Food Library & Assistant API](docs/FOOD_LIBRARY_AI_API.md) for methods, sample payloads and data-integrity rules.
 
 ## Preview
 
-After GitHub Pages finishes deploying, use:
-
 - Main app: `https://craigthespacebum.github.io/BulkBuddy/`
-- Direct food search: `https://craigthespacebum.github.io/BulkBuddy/food.html?view=search`
-- Direct food diary: `https://craigthespacebum.github.io/BulkBuddy/food.html?view=diary`
+- Food search: `https://craigthespacebum.github.io/BulkBuddy/food.html?view=search`
+- Food diary: `https://craigthespacebum.github.io/BulkBuddy/food.html?view=diary`
 
 ## Application status and storage
 
-BulkBuddy remains a browser-first prototype. Diary and other existing application data use `localStorage` (`pai.*` keys); the large food catalogue uses IndexedDB (`BulkBuddyFoodLibrary`). There is no production API/database, account sign-in, multi-device sync, connected Raspberry Pi/LLM, Health Connect/Apple Health sync, Bluetooth device sync or live retailer/Flipp feed yet. Food photos and catalogue changes are stored locally in the browser profile. Export backups before clearing browser data or switching browsers/devices.
+BulkBuddy remains a browser-first prototype. Diary and other existing application data use `localStorage` (`pai.*` keys); the large food catalogue uses IndexedDB. There is no production API/database, account sign-in, multi-device sync, connected Raspberry Pi / LLM, Health Connect / Apple Health sync, Bluetooth device sync or live retailer / Flipp feed yet. Product lookup uses Open Food Facts' legacy full-text search endpoint, which is rate limited; the app searches on an explicit Search action and caches results rather than querying on every keystroke. Product data is community-contributed.
 
-Serve through HTTPS or a local HTTP server. Opening `index.html` directly with `file://` can block external searches, image lookups and iframe messaging.
+Run the standalone Food Explorer regression checks from the repository root with `node tests/food-smoke-test.js`. They cover CNF-independent search, CSV/CNF nutrient mapping, branded serving conversions, custom nutrient retention, recipe unknown-value propagation and the brand index. These are focused Node smoke tests, not a substitute for a full browser end-to-end test.
+
+Serve through HTTPS or a local HTTP server. Opening `index.html` directly with `file://` can block external searches, image lookups and iframe messaging. Export library / browser backups before clearing browser data or switching devices.
+
+## Data-source references
+
+- [Health Canada — Canadian Nutrient File](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-about-us.html)
+- [Open Food Facts API documentation](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/)
 
 ## Documentation
 
