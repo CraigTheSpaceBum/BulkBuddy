@@ -18,7 +18,8 @@ function extractFunction(name) {
   const match = source.match(new RegExp('function\\s+' + name + '\\s*\\('));
   if (!match) throw new Error('Missing recipe helper: ' + name);
   const start = match.index;
-  const opening = source.indexOf('{', start);
+  const paramsEnd = source.indexOf(')', start);
+  const opening = source.indexOf('{', paramsEnd);
   let depth = 0, quote = null, escaped = false;
   for (let i = opening; i < source.length; i++) {
     const ch = source[i];
