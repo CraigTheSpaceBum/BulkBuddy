@@ -4,7 +4,7 @@
 
 ## Food Search & Diary
 
-Food search does not depend on importing CNF. Type a food, ingredient, barcode or brand and press **Search** to query Open Food Facts. Local favourites, custom foods and imported CNF records are searched alongside branded product results where available.
+Food search does not depend on importing the full CNF ZIP. On startup, BulkBuddy loads a saved starter dataset from `data/basic-foods-cnf-2026.json` into IndexedDB. It includes common generic foods such as apple, cooked white rice, banana, potato, broccoli and carrot, with CNF 2026 nutrient values and household gram portions. Local starter foods, favourites, custom foods and any full CNF records are searched alongside Open Food Facts branded product results.
 
 The workflow is modelled on Cronometer's Add Food pattern:
 
@@ -29,7 +29,7 @@ Open **My Foods & Ingredients** to create a standalone custom food, a reusable i
 
 Health Canada's **Canadian Nutrient File 2026** is an optional generic-food reference catalogue, not a requirement for food search. The official release contains 5,993 foods and up to 173 nutrients. Import the official ZIP or the relational CSV files in **Food Library**. The ZIP reader uses the optional `fflate` helper where available and has a native browser DEFLATE fallback; CSV parsing handles UTF-8 BOMs and quoted fields. CNF must still be explicitly imported in this browser; it is not preloaded. If the automatic download is blocked by browser/network CORS, use the official ZIP link and the manual ZIP / CSV picker. Search and custom food logging must continue to work without the CNF import.
 
-CNF is stored in browser IndexedDB (`BulkBuddyFoodLibrary`). The government data is not committed to Git. Imported CNF source rows remain read-only; changes should be saved as custom copies.
+The starter subset is version-controlled in `data/basic-foods-cnf-2026.json` and automatically installed into browser IndexedDB (`BulkBuddyFoodLibrary`). It is deliberately a small starter set, not a replacement for all 5,993 CNF foods. The full government relational ZIP is not committed to Git; import it for complete coverage. Imported source rows remain read-only; changes should be saved as custom copies.
 
 ### Food photography
 
@@ -51,7 +51,7 @@ See [Food Library & Assistant API](docs/FOOD_LIBRARY_AI_API.md) for methods, sam
 
 BulkBuddy remains a browser-first prototype. Diary and other existing application data use `localStorage` (`pai.*` keys); the large food catalogue uses IndexedDB. There is no production API/database, account sign-in, multi-device sync, connected Raspberry Pi / LLM, Health Connect / Apple Health sync, Bluetooth device sync or live retailer / Flipp feed yet. Product lookup uses Open Food Facts' legacy full-text search endpoint, which is rate limited; the app searches on an explicit Search action and caches results rather than querying on every keystroke. Product data is community-contributed.
 
-Run the standalone Food Explorer regression checks from the repository root with `node tests/food-smoke-test.js`. They cover CNF-independent search, CSV/CNF nutrient mapping, branded serving conversions, custom nutrient retention, recipe unknown-value propagation and the brand index. These are focused Node smoke tests, not a substitute for a full browser end-to-end test.
+Run Food Explorer regression checks from the repository root with `node tests/food-smoke-test.js`. They cover CSV/CNF nutrient mapping, branded serving conversions, custom nutrient retention, recipe unknown-value propagation, saved starter-data loading, direct apple/rice matching, empty online results and visible network-failure handling. GitHub Actions runs the same tests on food-related changes. These are focused Node tests, not a substitute for a full browser end-to-end test.
 
 Serve through HTTPS or a local HTTP server. Opening `index.html` directly with `file://` can block external searches, image lookups and iframe messaging. Export library / browser backups before clearing browser data or switching devices.
 
