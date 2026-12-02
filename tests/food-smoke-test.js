@@ -150,6 +150,11 @@ assert(context.matches(superfries, 'fries'), 'The fries search should match bran
 
 assert(context.foodTypeFor(fries) === 'Vegetables', 'French fries should be filterable under vegetables.');
 assert(context.recordMatchesType(fries, 'Vegetables'), 'Food-type filter rejected the French-fry variant.');
+const appleProduce = {name:'Apple, raw, with skin', originalName:'Fruits, apple, raw, with skin', category:'Fruits and fruit juices'};
+const broccoliProduce = {name:'Broccoli, raw', originalName:'Vegetables, broccoli, raw', category:'Vegetables and Vegetable Products'};
+assert(context.foodTypeFor(appleProduce) === 'Fruit', 'CNF fruit group should be classified as Fruit.');
+assert(context.foodTypeFor(broccoliProduce) === 'Vegetables', 'CNF vegetable group should be classified as Vegetables.');
+
 assert(context.foodTypeFor({name:'Chicken breast, raw',category:'Meat'} ) === 'Meat & poultry',
   'Meat food-type classification failed.');
 
@@ -206,6 +211,11 @@ assert(source.includes('id="retryCNFImport"') && source.includes('autoInstallFul
   'A previous failed CNF download needs a manual retry button.');
 assert(source.includes("put('cnfAutoInstallError',state.cnfAutoError)"),
   'CNF download errors should persist across page reloads instead of silently disappearing.');
+assert(source.includes("state.cnfLoaded=state.cnfRecordCount>=5900"),
+  'A partial CNF import must not be marked as the complete food catalogue.');
+assert(source.includes('Only \'+fullCount.toLocaleString()+\' of the expected 5,993 CNF food records are present.'),
+  'A partial CNF dataset should be identified as incomplete.');
+
 assert(source.includes("Fruit: '+fruitCount.toLocaleString()+' · Vegetables: '+vegetableCount.toLocaleString()"),
   'Fruit and vegetable catalogue counts should be visible.');
 assert(source.includes('data-food-type="Fruit"') && source.includes('data-food-type="Vegetables"'),
@@ -386,6 +396,8 @@ assert(source.includes('rec.customData||rec.nutrients||{}'),
     foodDiaryTabRemoved: 'pass',
     commonsImageMIMEAndRelevance: 'pass',
     failedCNFAutoRetryVisible: 'pass',
+    partialCNFImportDetection: 'pass',
+    fruitVegetableCategoryClassification: 'pass',
     fruitVegetableBrowseControls: 'pass',
     starterFoodCount: starter.foods.length,
     canadianBrandGroups: groups.length,
