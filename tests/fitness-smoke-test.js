@@ -97,7 +97,9 @@ assert(context.exerciseCategory('Push-up') === 'Chest',
 
 const strength = context.defaultPlanExercise('Bench press');
 const timed = context.defaultPlanExercise('Plank');
-assert(strength.rest === 90 && strength.kind === 'reps', 'Strength exercise defaults should include 90s rest and rep-based work.');
+assert(strength.rest === 180 && strength.kind === 'reps', 'Heavy compound lifts should default to 180s rest and rep-based work.');
+const accessory = context.defaultPlanExercise('Lateral raise');
+assert(accessory.rest === 90, 'Accessory strength exercises should default to 90s rest.');
 assert(timed.rest === 45 && timed.kind === 'time', 'Timed core / hold exercises should default to 45s rest and time-based work.');
 
 console.log(JSON.stringify({
