@@ -1,13 +1,6 @@
 name: BulkBuddy food regression tests
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "food.html"
-      - "data/**"
-      - "tests/**"
-      - ".github/workflows/food-tests.yml"
   pull_request:
     branches: [main]
     paths:
@@ -23,8 +16,10 @@ jobs:
   food-smoke-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out the pull request head branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
