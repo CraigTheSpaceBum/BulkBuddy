@@ -4,12 +4,12 @@
 
 ## Food Search & Diary
 
-Food search does not depend on importing the full CNF ZIP. On startup, BulkBuddy loads a saved starter dataset from `data/basic-foods-cnf-2026.json` into IndexedDB. It includes common generic foods such as apple, cooked white rice, banana, potato, broccoli and carrot, with CNF 2026 nutrient values and household gram portions. Local starter foods, favourites, custom foods and any full CNF records are searched alongside Open Food Facts branded product results.
+Food search starts with a saved CNF 2026 bootstrap catalogue and automatically attempts to download and install Health Canada's full 5,993-food Canadian Nutrient File on first use. The full generic-food catalogue is stored in IndexedDB. If the official download is blocked by browser/network CORS or another connection problem, the expanded starter catalogue remains available and the Food Library retains manual ZIP/CSV import. The bootstrap file contains everyday foods plus separate rice and French-fry variants; it is not presented as a complete replacement for the full CNF. The unified search combines generic CNF foods, custom foods/ingredients and live Open Food Facts branded product results.
 
 The workflow is modelled on Cronometer's Add Food pattern:
 
-1. Browse the vertically scrollable search results with food photos, product names, brands, source and available nutrition previews.
-2. Select a result to open its food-detail dialog.
+1. Browse one combined result list containing generic foods, custom foods/ingredients and branded packaged products. Use the Brand and Food Type dropdowns to narrow results, or filter to generic / branded / custom records. Large result sets load in pages.
+2. Select a result to open its full-window Food Details workspace.
 3. Choose quantity, serving, meal group, timestamp and gram amount.
 4. Review energy, macro split, contribution to daily targets and all available nutrients with data-source labels.
 5. Add it to the diary; reopen logged items later to edit the serving, amount, meal, timestamp or photo.
@@ -19,6 +19,7 @@ The Food Explorer is currently **desktop-first**. Food Details opens as a full-w
 ### Branded product information
 
 - A Canadian brand directory contains **202 company/brand entries (200 distinct brand names) across 59 manufacturer / retail / restaurant groups**, using the brands supplied for this project.
+- Branded product results are searched alongside generic foods in the main search view. The Brand dropdown includes the curated Canadian brand directory and brands returned by the provider; the Food Type dropdown groups results such as meat, seafood, vegetables, fruit, dairy, grains/pasta, bakery, snacks and beverages.
 - Choose a brand to query its product listings. Product records are returned by Open Food Facts; results are not fabricated catalogue entries.
 - Where the provider has the data, product details include images, barcode, brand, package size, label serving size, ingredient declaration, allergens, traces, categories, labels, countries, origin, manufacturing place, stores, Nutri-Score and NOVA group.
 - English product titles are preferred when Open Food Facts supplies `product_name_en`; the original French name remains available for reference and search. For French-language products from Quebec-headquartered companies in the directory, an English generic name is used only when no English product title exists. When Open Food Facts supplies no English wording, the original name is retained and the UI explains the limitation rather than inventing a translation.
@@ -30,9 +31,9 @@ Open **My Foods & Ingredients** to create a standalone custom food, a reusable i
 
 ### Canadian Nutrient File (CNF)
 
-Health Canada's **Canadian Nutrient File 2026** is an optional generic-food reference catalogue, not a requirement for food search. The official release contains 5,993 foods and up to 173 nutrients. Import the official ZIP or the relational CSV files in **Food Library**. The ZIP reader uses the optional `fflate` helper where available and has a native browser DEFLATE fallback; CSV parsing handles UTF-8 BOMs and quoted fields. CNF must still be explicitly imported in this browser; it is not preloaded. If the automatic download is blocked by browser/network CORS, use the official ZIP link and the manual ZIP / CSV picker. Search and custom food logging must continue to work without the CNF import.
+Health Canada's **Canadian Nutrient File 2026** is the generic-food reference catalogue. The official release contains 5,993 foods and up to 173 nutrients. BulkBuddy automatically attempts to download and install the full CNF on first use; you can also retry from **Food Library** or import the official ZIP / relational CSV files manually. The ZIP reader uses the optional `fflate` helper where available and has a native browser DEFLATE fallback; CSV parsing handles UTF-8 BOMs and quoted fields. CNF must still be explicitly imported in this browser; it is not preloaded. If the automatic download is blocked by browser/network CORS, use the official ZIP link and the manual ZIP / CSV picker. Search and custom food logging must continue to work without the CNF import.
 
-The starter subset is version-controlled in `data/basic-foods-cnf-2026.json` and automatically installed into browser IndexedDB (`BulkBuddyFoodLibrary`). It is deliberately a small starter set, not a replacement for all 5,993 CNF foods. The full government relational ZIP is not committed to Git; import it for complete coverage. Imported source rows remain read-only; changes should be saved as custom copies.
+The starter subset is version-controlled in `data/basic-foods-cnf-2026.json` and automatically installed into browser IndexedDB (`BulkBuddyFoodLibrary`). It is deliberately a small expanded starter set (including separate rice and French-fry preparations), not a replacement for all 5,993 CNF foods. The full government relational ZIP is not committed to Git; import it for complete coverage. Imported source rows remain read-only; changes should be saved as custom copies.
 
 ### Food photography
 
