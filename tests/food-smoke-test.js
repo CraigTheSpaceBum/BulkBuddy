@@ -182,7 +182,7 @@ assert(source.includes('state.records.filter(allow)') && source.includes('state.
   'Generic foods and branded products are not merged into the same search results.');
 assert(source.includes('id="loadMoreResults"'),
   'Large catalogue browsing needs a load-more control.');
-assert(source.includes('async function autoInstallFullCNF()') && source.includes('if(!state.cnfLoaded)autoInstallFullCNF()'),
+assert(source.includes('async function autoInstallFullCNF(force=false)') && source.includes('if(!state.cnfLoaded)autoInstallFullCNF()'),
   'Full CNF is not automatically installed on first use when absent.');
 assert(source.includes('if(foodCount<5900)'),
   'Full CNF import is not validating for the complete approximately 5,993-food dataset.');
