@@ -16,8 +16,12 @@ BulkBuddy is currently a **browser-based prototype**. Most app data is saved in 
 - **Backup restore:** added JSON import alongside export, with file validation and a confirmation step before existing matching data sections are replaced. Sections not present in the file remain unchanged.
 - **Cronometer-inspired food logging:** search results are presented in a scrollable list. Selecting a food opens a dedicated detail dialog with quantity, serving-size conversions, meal group, timestamp, gram weight, energy/macro summary, target contribution, and a complete nutrient table with per-nutrient sources. Existing diary entries can be reopened and edited.
 - **Food photos:** branded products show provider imagery when available. Users can upload and resize food, package-label or finished-meal photos, search Wikimedia Commons and select a result with attribution/licence metadata, or remove/replace a photo. Diary, favourite and custom-food records retain their image.
-- **Large food catalogue:** added an IndexedDB-backed importer for Health Canada's 2026 Canadian Nutrient File (CNF), a relational dataset described by Health Canada as 5,993 foods and up to 173 nutrients. The importer joins food, nutrient, source, food-group and serving-conversion tables. Branded products remain searchable through Open Food Facts. The full CNF is imported into the user's browser; it is not bundled in Git.
-- **AI-managed custom library:** added custom food/meal CRUD, JSON export, an audit trail, a structured `BulkBuddyFoodAPI` and same-origin parent-frame bridge. Canonical CNF records are read-only; edits create custom copies. This is an assistant integration surface only; no local/cloud LLM is connected yet.
+- **CNF-independent search:** branded and custom-food search remains usable before CNF is imported. The search page no longer treats an absent CNF catalogue as a blocking error; the Food Library page retains the honest import status and manual ZIP/CSV route.
+- **Canadian brand/product directory:** added 202 company/brand entries (200 distinct brand names) across 59 manufacturer, grocery-retailer and restaurant groups. Selecting a brand launches an Open Food Facts product search rather than creating fictional products or nutrition labels.
+- **Branded product details:** show source-provided package quantity, declared serving text, generic name, ingredients, allergens, traces, origin, stores, Nutri-Score/NOVA, label photos and available nutrient values. An explicit gram serving is converted to its gram mass; volume-only labels are not silently treated as grams.
+- **CNF import:** added an IndexedDB-backed importer for Health Canada's 2026 Canadian Nutrient File (CNF), which Health Canada describes as 5,993 foods and up to 173 nutrients. The official relational ZIP/CSV tables are joined by identifiers. CNF is optional and must be imported by the user; it is not bundled or preloaded in Git or the browser.
+- **Custom food and ingredient builder:** added top-level custom food/ingredient/recipe actions, per-100-g nutrient editing, photo upload, gram-based ingredient composition, recipe yield and weighted nutrition calculations. Nutrients missing from any ingredient remain unknown instead of being treated as zero.
+- **Assistant integration surface:** the `BulkBuddyFoodAPI` and same-origin parent-frame bridge provide local search, online product search, brand lookup and custom-record CRUD with a local audit trail. Canonical CNF records are read-only; edits create custom copies. This is not a connected AI model; no local/cloud LLM is installed yet.
 - **Separate food destinations:** Nutrition navigation retains distinct Search Food and Food Diary pages, with the new modal flow shared across those destinations.
 - **Device integration honesty:** the device screen distinguishes a locally maintained inventory from actual Google Health Connect, Apple Health, wearable and scale connections.
 - **Prototype labelling:** the assistant is described as a local rules-based preview, and the workout generator as a starter builder rather than a connected adaptive AI coach.
@@ -31,8 +35,8 @@ BulkBuddy is currently a **browser-based prototype**. Most app data is saved in 
 | Health records | Lab entries, reference-range display, appointments, document index, visit-summary text | Not a medical record system; document index does not upload/store the document itself |
 | DNA and genetics | Ancestry CSV segment visualization, raw-file name/size/hash metadata | No interpretation of disease risk; the raw DNA file itself is not retained by the metadata tool |
 | Workouts | Starter workout generation, exercise logging, PR indication, rest timer | No model-driven coaching or validated exercise prescription |
-| Food search and diary | Scrollable results, selected-food modal, servings/quantity/time/meal controls, nutrient-source table, editable diary entries, photo upload, Commons image lookup, Open Food Facts branded search, IndexedDB CNF 2026 importer, custom food/meal CRUD and assistant API surface | CNF must be imported in the browser; automatic download may be affected by CORS; no AI model is connected; no backend or cross-device sync |
-| Recipes and meal planning | User-entered recipes, starter recipes, weekly/monthly planning, ingredient list, prep checklist | Recipe nutrition is user-entered; it is not automatically calculated from ingredient weights |
+| Food search and diary | CNF-independent Open Food Facts search, scrollable list and selected-food modal, amount/serving/time/meal, source-attributed nutrient table, editable diary, photo upload/Commons lookup, 202-entry Canadian brand index, product details, custom food/ingredient/recipe builder, weighted recipe calculations, IndexedDB CNF 2026 ZIP/CSV importer, assistant API | CNF still must be explicitly imported for Health Canada generic-food coverage; no connected AI model, backend or cross-device sync; Open Food Facts coverage and accuracy vary |
+| Recipes and meal planning | Custom ingredient composition with gram amounts, weighted calculated recipe nutrients, serving yield and photos; starter recipes, weekly/monthly planning, ingredient list and prep checklist | Calculations are only as complete as each ingredient's source values; unknown nutrients remain unknown |
 | Groceries and pantry | Shopping list, pantry entries and expiry reminders, saved manual offers | Flipp and retailer feeds are not connected; no live price claims |
 | Reminders | Browser-tab timer, beep, optional browser notification, snooze | A browser tab must stay open; it is not a reliable background alarm or push service |
 | AI assistant | Local pattern/rule responses and reminder creation | No LLM endpoint is connected; chat is not persisted as a full conversation history |
@@ -51,8 +55,9 @@ Move repeated UI patterns into reusable components: page headers, cards, empty s
 - Normalize nutrients to canonical IDs, units and basis (per 100 g, per serving or per package); preserve source record IDs, source URLs, retrieval time, completeness and user corrections.
 - Add a nutrition-goal editor with optional target presets only after the user has supplied relevant goals; never silently assign medical targets.
 - Add nutrient adequacy views, configurable highlighted nutrients, daily and weekly summaries, exportable reports and date-range comparisons.
-- Add a product detail panel for package size, serving conversions, label photos and brand identity when the provider supplies those assets.
-- Add camera/barcode capture only after a mobile-friendly permission flow and barcode lookup endpoint exist.
+- Continue expanding the Canadian company/brand directory and add product catalogue caching, source-quality badges, duplicate matching and better barcode lookup. Do not seed fictional nutrition values for products not found in a source.
+- Add camera/barcode capture only after a mobile-friendly permission flow and a tested barcode/product lookup path exist.
+- Add custom ingredient import/export and ingredient label OCR only with review/confirmation; keep estimated values distinct from source-reported nutrient facts.
 - Keep meal-photo recognition explicitly estimated and require user confirmation before adding a log entry.
 
 ### 3. Meal planning and shopping
@@ -92,7 +97,10 @@ Move repeated UI patterns into reusable components: page headers, cards, empty s
 - All navigation routes load without uncaught errors at desktop and mobile widths.
 - New and legacy `pai.*` data can be exported, imported and migrated without losing unrelated keys.
 - Food search distinguishes missing values from true zero values and records source provenance and nutrient basis.
-- A food log’s timestamp, meal, amount, serving and immutable nutrient snapshot survive reload and appear consistently in dashboard/reports.
+- A food log's timestamp, meal, amount, serving, custom nutrient snapshot and source provenance survive reload and appear consistently in dashboard/reports.
+- Food Search still works with an empty IndexedDB/CNF catalogue by querying Open Food Facts on explicit Search and by allowing custom food/ingredient creation.
+- Explicit serving labels containing grams use the parsed gram mass; a volume-only serving label is not assumed to weigh the same number of grams as millilitres.
+- Recipe nutrient calculations are mass-weighted, and a nutrient remains unknown when one or more ingredients have no value.
 - Weekly and monthly planners preserve selections when navigating and generate shopping quantities without silent unit assumptions.
 - Offer cards always show currency, retailer, source, checked time and validity; no placeholder prices appear as live deals.
 - Each external connector has a truthful connection state and a tested error/offline path.
