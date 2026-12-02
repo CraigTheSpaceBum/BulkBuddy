@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const foodHtml = fs.readFileSync(path.join(__dirname, '..', 'food.html'), 'utf8');
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 if (!scripts.length) throw new Error('Missing BulkBuddy application script.');
 const source = scripts[scripts.length - 1][1];
@@ -118,5 +119,6 @@ assert(html.includes('id="recipeModal"') && html.includes('data-act="recipeOpen"
 assert(html.includes('id="recipeFoodSearch"') && html.includes("recipeFoodCall(online?'searchProducts':'search'"), 'Recipe ingredients must use the existing food search API.');
 assert(html.includes('https://www.themealdb.com/api/json/v1/1/search.php') && html.includes('https://api.edamam.com/api/recipes/v2') && html.includes('https://api.spoonacular.com/recipes/complexSearch'), 'Recipe discovery must support all configured recipe sources.');
 assert(html.includes('recipePhotoUpload') && html.includes('recipeDiscoverSort'), 'Recipe photos and discovery sorting controls must be present.');
+assert(html.includes('bulkbuddy-food-api-ready') && foodHtml.includes('bulkbuddy-food-api-ready'), 'The embedded food library must signal when its catalogue is ready before recipe searches run.');
 
 process.stdout.write('Recipe Builder regression tests passed.\n');
