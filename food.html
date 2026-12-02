@@ -328,7 +328,7 @@ function photoItemFromPage(page){
  return {url:info.thumburl,title:String(page.title||'').replace(/^File:/i,''),credit:clean(meta.Artist?.value)||'Wikimedia Commons contributor',license:meta.LicenseShortName?.value||'See file page',page:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(String(page.title||'').replace(/ /g,'_'))};
 }
 async function autoFindFoodPhoto(rec){
- if(!rec?.id||foodImage(rec)||photoAutoLookup.has(rec.id))return;
+ if(!rec?.id||rec.photoRemoved||cachedPhoto(rec)?.removed||foodImage(rec)||photoAutoLookup.has(rec.id))return;
  photoAutoLookup.add(rec.id);
  const slot=$('#photoResultsSlot'),term=foodPhotoSearchTerm(rec);
  if(slot&&state.selected?.id===rec.id)slot.innerHTML='<div class="small">Finding a matching food photo…</div>';
