@@ -69,7 +69,7 @@ vm.createContext(context);
 for (const name of [
   'parseCSV', 'nValue', 'compositionNutrition', 'matches', 'searchOnline',
   'friendlyCNFName', 'aliasesForCNFFood', 'friesConceptInQuery', 'expandOnlineQuery',
-  'foodPhotoSearchTerm', 'foodPhotoCandidateScore', 'isValidFoodPhotoCandidate', 'nutrientRows',
+  'foodPhotoSearchTerm', 'foodPhotoWordMatches', 'foodPhotoCandidateScore', 'isValidFoodPhotoCandidate', 'nutrientRows',
   'foodTypeFor', 'recordMatchesBrand', 'recordMatchesType',
   'parseServingGrams', 'servingsFor', 'isFrenchLanguageProduct',
   'frenchCompanyForProduct', 'productNameForDisplay', 'mapOFFProduct'
