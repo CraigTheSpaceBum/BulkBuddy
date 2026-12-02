@@ -590,7 +590,313 @@ R.rep=()=>{
 
 /* 8. GROCERIES, SCHEDULE, DEV STUDIO */
 const lst=(k,ph)=>{const a=ld(k,[]);return`<div class="row"><input id="${k}i" placeholder="${ph}">${k=='pantry'?'<input id="pantryd" type="date">':''}<button class="btn" data-act="addL" data-k="${k}">Add</button></div>`+(a.length?a.map((x,i)=>{const dl=x.e?Math.ceil((new Date(x.e)-new Date(day()))/864e5):null;return`<div class="li"><span>${k=='list'?`<input type="checkbox" data-ch="tick" data-i="${i}" ${x.x?'checked':''}> `:''}${esc(x.t)}${dl!==null?` <span class="tag ${dl<=3?'o':'g'}">${dl<0?'expired':dl+'d left'}</span>`:''}</span><button class="btn x" data-act="delL" data-k="${k}" data-i="${i}">✕</button></div>`}).join(''):'<div class="empty">Empty.</div>')};
-R.shop=()=>hd('DAILY LIFE','Groceries & Pantry','Shopping list, pantry inventory with expiry tracking, and local deals.')+`<div class="grid"><div class="card"><h2>Local deals (sample)</h2><table><tr><th>Product</th><th>Store</th><th>Price</th></tr><tr><td>Chicken thighs · 1 kg</td><td>Store A</td><td>$8.80</td></tr><tr><td>Ground beef · 1 kg</td><td>Store B</td><td>$10.99</td></tr><tr><td>Eggs · 12 pack</td><td>Store A</td><td>$3.99</td></tr></table></div><div class="card"><h2>Shopping list</h2>${lst('list','Add item')}</div><div class="card"><h2>Pantry &amp; fridge</h2>${lst('pantry','Item')}<p class="sm m">Optional expiry date.</p></div></div>`;
+R.shop=()=>{
+  const offers=ld('foodOffers',[]),unit=x=>{
+    const m=String(x.size||'').trim().toLowerCase().match(/^([\d.]+)\s*(kg|g|l|ml)$/);
+    if(!m||!(+m[1]>0))return'Unit price unavailable';
+    const amount=+m[1],base=(m[2]=='g'||m[2]=='ml')?amount/1000:amount;
+    return'
+const TPL=[['Make dinner','17:30','daily'],['Meal prep','14:00','weekends'],['Workout','17:45','weekdays'],['Morning weigh-in','07:00','daily'],['Drink water','11:00','daily']];
+R.sched=()=>{const r=ld('rem',[]);return hd('DAILY LIFE','Schedule & Reminders','Browser alarms with Web Audio beep and snooze.')+`<div class="card"><h2>New reminder</h2><div class="row"><input id="rt" placeholder="Reminder title" style="flex:1;min-width:180px"><input id="rh" type="time" value="17:30"><select id="rr"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="once">Once</option></select><button class="btn" data-act="addR">Add</button></div><div class="row"><span class="m sm">Quick add:</span>${TPL.map((t,i)=>`<button class="btn s" data-act="tpl" data-i="${i}">${t[0]}</button>`).join('')}</div><div class="row"><button class="btn s" data-act="notif">Allow notifications</button><button class="btn s" data-act="test">Test alarm</button></div></div><div class="card"><h2>Your reminders</h2>${r.length?[...r].sort((a,b)=>a.time<b.time?-1:1).map(x=>`<div class="li"><span><input type="checkbox" data-ch="rem" data-id="${x.id}" ${x.on?'checked':''}> <b>${x.time}</b> ${esc(x.t)} <span class="tag">${x.rep}</span></span><button class="btn x" data-act="delR" data-id="${x.id}">✕</button></div>`).join(''):'<div class="empty">No reminders yet.</div>'}</div>`};
+R.projects=()=>hd('DAILY LIFE','Development Studio','Manage websites, applications, games and Unreal Engine projects.')+`<div class="grid"><div class="card"><h2>Active projects</h2><div class="li"><span>🌐 Bitcoin Cats</span><span class="tag g">Website</span></div><div class="li"><span>🎮 ECHO//CIRCUIT</span><span class="tag">Unreal Engine</span></div><div class="li"><span>✧ Personal AI OS</span><span class="tag g">Platform</span></div></div><div class="card"><h2>Windows worker</h2><div class="big">Ready to pair</div><p class="sm m">Pi coordinates tasks; Windows PC runs builds, Unreal Engine and tests.</p></div></div>`;
+
+/* 9. AI ASSISTANT, DEVICES, SETTINGS */
+const AG=['Coordinator','Health info','Genetics','Fitness coach','Nutrition','Grocery','Scheduler'];
+R.ai=()=>hd('SYSTEM','AI Assistant','Ask about health, food, training, groceries, DNA or your schedule.')+`<div class="tabs">${AG.map(a=>`<button class="${agent==a?'on':''}" data-act="agent" data-a="${a}">${a}</button>`).join('')}</div><div class="card"><div class="chat" id="chat"><p>Hi Craig. I’m your ${agent} agent. Try “remind me to make dinner at 5:30 pm”.</p></div><div class="row"><input id="q" placeholder="Ask ${agent}…" style="flex:1"><button class="btn" data-act="ask">Send</button></div></div>`;
+function reply(q){const s=q.toLowerCase(),tm=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);if(/remind|alarm/.test(s)){if(tm){let h=+tm[1]%12+(tm[3]=='pm'?12:0),t=(q.match(/(?:to|about)\s+(.+?)(?:\s+at\b|$)/i)||[,'Reminder'])[1],r=ld('rem',[]);r.push({id:Date.now(),t:t.charAt(0).toUpperCase()+t.slice(1),time:String(h).padStart(2,'0')+':'+(tm[2]||'00'),rep:'once',on:true});sv('rem',r);return`Done. Reminder set for ${String(h).padStart(2,'0')}:${tm[2]||'00'}: “${t}”.`}return'Tell me what and when, e.g. “remind me to meal prep at 2 pm”.'}if(/workout|train|gym/.test(s))return'Open Workouts to generate a 20–60 min session for home, gym, or outdoors.';if(/eat|meal|protein|calor|food/.test(s))return'Log meals in Food Diary or plan your week in Meal Planner.';if(/dna|ancestry|gene/.test(s))return'Upload your ancestry CSV or raw DNA checksum in DNA & Genetics. Everything stays local.';return`[${agent}] I can help set reminders, build workouts, track nutrition, or summarize your vitals.`}
+
+const DV=[['scale','Smart scales','ZoeTouch, Withings, Eufy'],['watch','Smartwatches','Apple, Galaxy, Garmin, Fitbit'],['ring','Smart rings','Oura, Whoop'],['bp','BP monitors','Omron, Withings BPM'],['glu','Glucose meters','Dexcom, FreeStyle Libre'],['cal','Phone & calendar','Android, Google Calendar']];
+R.devices=()=>{const d=ld('dev',{});return hd('SYSTEM','Devices & Sensors','Register your devices and sensors.')+`<div class="grid">${DV.map(x=>`<div class="card"><label><input type="checkbox" data-ch="dev" data-id="${x[0]}" ${d[x[0]]?'checked':''}> <b>${x[1]}</b></label><p class="sm m">${x[2]}</p><span class="tag ${d[x[0]]?'g':''}">${d[x[0]]?'In register':'Not in use'}</span></div>`).join('')}</div>`};
+R.set=()=>{const s=ld('set',{});return hd('SYSTEM','Settings & Privacy','Inspect, export and delete your data.')+`<div class="grid"><div class="card"><h2>Preferences</h2><div class="row"><input id="sp" placeholder="Postal code" value="${esc(s.pc||'')}"><input id="ss" placeholder="Preferred stores" value="${esc(s.st||'')}"><input id="sb" placeholder="Weekly budget" value="${esc(s.bd||'')}"><button class="btn s" data-act="saveS">Save</button></div></div><div class="card"><h2>Cloud AI sharing</h2><p class="sm m">Off by default.</p>${[['health','Health data'],['dna','DNA excerpts']].map(x=>`<label class="li"><span>${x[1]}</span><input type="checkbox" data-ch="share" data-id="${x[0]}" ${s[x[0]]?'checked':''}></label>`).join('')}</div><div class="card"><h2>Your data</h2><div class="row"><button class="btn s" data-act="exp">Export all (JSON)</button><button class="btn s" style="color:var(--r)" data-act="wipe">Delete everything</button></div></div></div>`};
+
+/* ENGINE */
+const spark=a=>{if(a.length<2)return'<div class="empty">Add at least two weigh-ins to see a trend.</div>';const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;return`<svg viewBox="0 0 300 75" style="width:100%;height:85px"><polyline fill="none" stroke="#59d6a0" stroke-width="2.5" points="${a.map((v,i)=>`${i/(a.length-1)*290+5},${68-(v-mn)/r*60}`).join(' ')}"/></svg><span class="sm m">Range ${mn}–${mx} kg across ${a.length} weigh-ins</span>`};
+function beep(){try{const a=beep.c||(beep.c=new AudioContext());[0,.3,.6].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+d);g.gain.setValueAtTime(0,a.currentTime+d+.18);o.start(a.currentTime+d);o.stop(a.currentTime+d+.2)})}catch(e){}}
+function fire(t){const a=$('#alarm');a.innerHTML=`<b>⏰ ${esc(t)}</b><span><button class="btn" data-act="snooze" data-t="${esc(t)}">Snooze 10 min</button> <button class="btn s" data-act="dismiss">Done</button></span>`;a.hidden=false;beep();clearInterval(ring);ring=setInterval(beep,4000);try{if(Notification.permission=='granted')new Notification('Personal AI OS',{body:t})}catch(e){}}
+function tick(){const d=new Date(),hm=d.toTimeString().slice(0,5),k=d.toLocaleDateString('en-CA')+hm,w=d.getDay(),rs=ld('rem',[]);let ch=0;rs.forEach(r=>{if(!r.on||r.time!=hm||r.last==k)return;if(r.rep=='weekdays'&&(w<1||w>5)||r.rep=='weekends'&&w>0&&w<6)return;r.last=k;if(r.rep=='once')r.on=false;ch=1;fire(r.t)});if(ch){sv('rem',rs);if(cur=='sched'||cur=='today')show()}snz=snz.filter(s=>{if(Date.now()>=s.at){fire(s.t);return false}return true})}
+function show(){cur=(location.hash.slice(1)in P)?location.hash.slice(1):'today';$('#main').innerHTML=R[cur]();$('#crumb').textContent=P[cur][0];if(cur=='lib')libRes();document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p==cur));$('#side').classList.remove('open');window.scrollTo(0,0)}
+$('#side').innerHTML='<div class="brand"><span>BB</span><div>BULKBUDDY<div class="sm m" style="font-weight:500;letter-spacing:0">Personal health &amp; fitness workspace</div></div></div>'+G.map(g=>`<div class="lb">${g[0]}</div>`+g[1].map(i=>`<a href="#${i}" data-p="${i}">${P[i][1]} ${P[i][0]}</a>`).join('')).join('')+'<div class="foot">● LOCAL-FIRST PROTOTYPE<br>External services and device sync are not connected.</div>';
+
+function openConfirm(title,body,cb){$('#cmTitle').textContent=title;$('#cmBody').textContent=body;cmCb=cb;$('#confirmModal').classList.add('open')}
+const A={
+  menu:()=>$('#side').classList.toggle('open'),
+  cmCancel:()=>$('#confirmModal').classList.remove('open'),
+  cmOk:()=>{$('#confirmModal').classList.remove('open');if(cmCb)cmCb()},
+  loadDemo:()=>{sv('targets',{k:2700,p:160,c:320,f:90,w:2500});sv('food',[{i:1,d:day(),n:'Eggs, toast & milk',m:'Breakfast',k:520,p:32,c:48,f:20},{i:2,d:day(),n:'Chicken & rice bowl',m:'Lunch',k:640,p:52,c:78,f:12},{i:3,d:day(),n:'Beef pasta',m:'Dinner',k:680,p:44,c:79,f:26}]);sv('vitals',[{k:'Weight',v:'68.4',src:'ZoeTouch scale',d:day()},{k:'Resting heart rate',v:'62',src:'Smartwatch / band',d:day()}]);sv('water',{[day()]:1600});toast('Demo data loaded');show()},
+  addV:()=>{const v=val('vv');if(!v)return toast('Enter a value');const a=ld('vitals',[]);a.push({k:val('vk'),v,src:val('vs'),d:day()});sv('vitals',a);show()},
+  delV:e=>{const a=ld('vitals',[]);a.splice(+e.dataset.i,1);sv('vitals',a);show()},
+  saveMN:()=>{sv('mednotes',$('#mn').value);toast('Notes saved locally')},
+  tab:e=>{dnaTab=e.dataset.t;show()},
+  clrAnc:()=>{sv('anc',[]);show()},
+  gen:()=>{const l=val('wl'),t=+val('wt'),w=ld('wk',[]),last=w.length?w[w.length-1].f:'',f={Upper:'Lower',Lower:'Full',Full:'Upper'}[last]||'Upper',n={20:4,30:5,45:6,60:7}[t],E=EX[l];plan={f,l:{home:'Home',gym:'Gym',out:'Outdoors'}[l],t,ex:(f=='Full'?[...E.Upper.slice(0,4),...E.Lower.slice(0,4)]:E[f]).slice(0,n),why:(last?`Last session was ${last.toLowerCase()}, so today balances with ${f.toLowerCase()}.`:'Starting with upper body.')+` Sized for ${t} min.`};$('#wo').innerHTML=woHTML()},
+  logWk:()=>{const w=ld('wk',[]);w.push({d:day(),f:plan.f,l:plan.l,n:plan.ex.length});sv('wk',w);plan=null;toast('Session logged');show()},
+  openMuscle:e=>{libCat=e.dataset.c;libEq='All';show()},
+  backMuscles:()=>{libCat='';show()},
+  setEq:e=>{libEq=e.dataset.e;show()},
+  useEx:e=>{pre=e.dataset.n;location.hash='#fit'},
+  addX:()=>{const n=val('xn');if(!n)return toast('Pick an exercise');const a=ld('sess',[]);a.push({i:Date.now(),d:day(),n,s:+val('xs')||1,r:+val('xr')||0,w:+val('xw')||0});sv('sess',a);pre='';show()},
+  delX:e=>{sv('sess',ld('sess',[]).filter(x=>x.i!=e.dataset.i));show()},
+  rest:e=>{clearInterval(rtm);let n=+e.dataset.n;rtm=setInterval(()=>{const el=$('#rt2');if(el)el.textContent=n+'s';if(n--<=0){clearInterval(rtm);if(el)el.textContent='Go!';beep()}},1000)},
+  addF:()=>{const n=val('fn');if(!n)return toast('Enter a food');const a=ld('food',[]);a.push({i:Date.now(),d:day(),n,m:val('fm'),k:+val('fk'),p:+val('fp'),c:+val('fc'),f:+val('ff')});sv('food',a);show()},
+  delF:e=>{sv('food',ld('food',[]).filter(x=>x.i!=e.dataset.i));show()},
+  saveT:()=>{sv('targets',{k:val('tk'),p:val('tp'),c:val('tc'),f:val('tf'),w:val('tw')});toast('Targets saved');show()},
+  water:e=>{const w=ld('water',{}),n=+e.dataset.n;w[day()]=n?(w[day()]||0)+n:0;sv('water',w);show()},
+  soon:()=>toast('Camera/barcode capture requires the mobile companion app'),
+  addRc:()=>{const n=val('rn');if(!n)return toast('Name the recipe');const r=ld('rcp',[]);r.push({id:Date.now(),n,sv:val('rs')||'1',k:val('rk'),p:val('rp'),c:val('rc'),f:val('rf'),ing:$('#ri').value.trim(),st:$('#rst').value.trim()});sv('rcp',r);show()},
+  delRc:e=>{sv('rcp',ld('rcp',[]).filter(x=>x.id!=e.dataset.i));show()},
+  starter:e=>{const x=STR[+e.dataset.i],r=ld('rcp',[]);r.push({id:Date.now(),n:x[0],sv:x[1],k:'',p:'',c:'',f:'',ing:x[2],st:x[3]});sv('rcp',r);show()},
+  logRc:e=>{const r=ld('rcp',[]).find(x=>x.id==e.dataset.i),h=new Date().getHours(),a=ld('food',[]);a.push({i:Date.now(),d:day(),n:r.n,m:h<11?'Breakfast':h<15?'Lunch':h<20?'Dinner':'Snack',k:+r.k||0,p:+r.p||0,c:+r.c||0,f:+r.f||0});sv('food',a);toast('Logged to Food Diary')},
+  ingRc:e=>addList(ld('rcp',[]).find(x=>x.id==e.dataset.i).ing.split('\n')),
+  wk:e=>{const n=+e.dataset.n;wo=n?wo+n:0;show()},
+  fillWk:()=>{const rc=ld('rcp',[]),mp=ld('mp',{});if(!rc.length)return toast('Add recipes first');let i=0;wdays().forEach(d=>{const k=d.toLocaleDateString('en-CA');mp[k]=mp[k]||{};['Lunch','Dinner'].forEach(n=>{if(!mp[k][n])mp[k][n]=rc[i++%rc.length].id})});sv('mp',mp);show()},
+  planList:()=>{const rc=ld('rcp',[]),mp=ld('mp',{}),c={};wdays().forEach(d=>Object.values(mp[d.toLocaleDateString('en-CA')]||{}).forEach(id=>{if(id)c[id]=(c[id]||0)+1}));const ls=[];rc.filter(r=>c[r.id]).forEach(r=>r.ing.split('\n').forEach(l=>ls.push(scl(l,c[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('No planned meals this week')},
+  prepList:()=>{const pp=ld('prep',{}),ls=[];ld('rcp',[]).filter(r=>pp[r.id]).forEach(r=>r.ing.split('\n').forEach(l=>ls.push(scl(l,pp[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('Enter servings first')},
+  prepRem:()=>{const r=ld('rem',[]);if(!r.some(x=>x.t=='Meal prep'))r.push({id:Date.now(),t:'Meal prep',time:'14:00',rep:'weekends',on:true});sv('rem',r);toast('Meal prep reminder set')},
+  pckReset:()=>{sv('pcheck',{});show()},
+  addL:e=>{const k=e.dataset.k,t=val(k+'i');if(!t)return;const a=ld(k,[]);a.push({t,e:k=='pantry'?val('pantryd'):''});sv(k,a);show()},
+  delL:e=>{const a=ld(e.dataset.k,[]);a.splice(+e.dataset.i,1);sv(e.dataset.k,a);show()},
+  addR:()=>{const t=val('rt');if(!t)return toast('Add a title');const r=ld('rem',[]);r.push({id:Date.now(),t,time:val('rh'),rep:val('rr'),on:true});sv('rem',r);show()},
+  tpl:e=>{const x=TPL[+e.dataset.i],r=ld('rem',[]);r.push({id:Date.now(),t:x[0],time:x[1],rep:x[2],on:true});sv('rem',r);show()},
+  delR:e=>{sv('rem',ld('rem',[]).filter(x=>x.id!=e.dataset.id));show()},
+  notif:()=>{try{Notification.requestPermission().then(p=>toast('Notifications: '+p))}catch(x){toast('Not supported')}},
+  test:()=>fire('Test alarm: this is what a reminder looks like'),
+  snooze:e=>{snz.push({t:e.dataset.t,at:Date.now()+6e5});A.dismiss();toast('Snoozed 10 minutes')},
+  dismiss:()=>{clearInterval(ring);$('#alarm').hidden=true},
+  addRec:e=>{const k=e.dataset.k,o=k=='labs'?{t:val('lt'),v:val('lv'),u:val('lu'),lo:val('llo'),hi:val('lhi'),d:val('ldt')||day()}:k=='appt'?{t:val('at'),d:val('ad'),n:val('an')}:{t:val('dt'),d:val('dd')||day(),n:val('dn')};if(!o.t||(k=='appt'&&!o.d))return toast('Add a name');o.i=Date.now();const a=ld(k,[]);a.push(o);sv(k,a);show()},
+  delRec:e=>{sv(e.dataset.k,ld(e.dataset.k,[]).filter(x=>x.i!=e.dataset.i));show()},
+  visit:()=>{const v=ld('vitals',[]),L=ld('labs',[]),last=MET.map(m=>{const x=v.filter(a=>a.k==m[0]).pop();return x?`${m[0]}: ${x.v} ${m[1]} (${x.src}, ${x.d})`:null}).filter(Boolean);const el=$('#vs');el.value=['CLINICIAN VISIT SUMMARY · '+day(),'','Measurements:',...(last.length?last:['None']),'','Labs:',...(L.length?L.slice(-10).map(x=>`${x.t}: ${x.v} ${x.u} (${x.d})`):['None']),'','Notes:',ld('mednotes','')||'None'].join('\n');el.select();try{document.execCommand('copy');toast('Summary created & copied')}catch(x){toast('Summary created')}},
+  agent:e=>{agent=e.dataset.a;show()},
+  ask:()=>{const q=val('q');if(!q)return;const c=$('#chat');c.insertAdjacentHTML('beforeend',`<p class="u">${esc(q)}</p><p>${esc(reply(q))}</p>`);$('#q').value='';c.scrollTop=c.scrollHeight},
+  saveS:()=>{const s=ld('set',{});s.pc=val('sp');s.st=val('ss');s.bd=val('sb');sv('set',s);toast('Saved')},
+  exp:()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>o[k]=ld(k.slice(4)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='personal-ai-os-export.json';a.click()},
+  wipe:()=>openConfirm('Delete everything?','This will permanently erase all Personal AI OS data on this device.',()=>{Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>localStorage.removeItem(k));toast('All data deleted');show()})
+};
+const C={
+  dev:e=>{const d=ld('dev',{});d[e.dataset.id]=e.checked;sv('dev',d);show()},
+  rem:e=>{const r=ld('rem',[]);r.forEach(x=>{if(x.id==e.dataset.id)x.on=e.checked});sv('rem',r);show()},
+  tick:e=>{const a=ld('list',[]);a[+e.dataset.i].x=e.checked;sv('list',a)},
+  share:e=>{const s=ld('set',{});s[e.dataset.id]=e.checked;sv('set',s)},
+  mp:e=>{const m=ld('mp',{});(m[e.dataset.d]=m[e.dataset.d]||{})[e.dataset.m]=e.value;sv('mp',m);show()},
+  prepn:e=>{const p=ld('prep',{});p[e.dataset.id]=+e.value||0;sv('prep',p);show()},
+  pck:e=>{const c=ld('pcheck',{});c[e.dataset.i]=e.checked;sv('pcheck',c)},
+  lib:()=>libRes(),
+  ancFile:e=>{const f=e.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=[];r.result.split(/\r?\n/).slice(1).forEach(l=>{const m=l.match(/^(?:"([^"]*)"|([^,]*)),(\d+),(\w+),(\d+),(\d+)/);if(m)rows.push([m[1]||m[2],+m[3],m[4],+m[5],+m[6]])});if(!rows.length)return toast('Invalid ancestry CSV');sv('anc',rows);show()};r.readAsText(f)},
+  rawFile:async e=>{const f=e.files[0];if(!f)return;const h=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());sv('raw',{name:f.name,size:f.size,fmt:(f.name.split('.').pop()||'unknown').toUpperCase(),date:day(),sha:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')});show()}
+};
+
+document.addEventListener('input',e=>{if(e.target.id=='ls')libRes()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-ch]');if(t&&C[t.dataset.ch])C[t.dataset.ch](t)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')A.ask()});
+addEventListener('hashchange',show);
+show();tick();setInterval(tick,15000);
+</script>
+</body>
+</html>+((+x.price||0)/base).toFixed(2)+' / '+((m[2]=='kg'||m[2]=='g')?'kg':'L');
+  };
+  const offerCards=offers.map((x,i)=>{
+    const price=+x.price||0,regular=+x.regular||0,saved=regular>price?Math.round((regular-price)/regular*100):0,
+    expired=x.until&&new Date(x.until+'T23:59:59')<new Date();
+    return'<div class="card"><div class="row" style="justify-content:space-between;margin-top:0"><span class="tag '+(expired?'o':'g')+'">'+(expired?'Expired':x.until?'Valid until '+esc(x.until):'Saved offer')+'</span><span class="sm m">'+esc(x.source||'User verified')+'</span></div><h2>'+esc(x.name)+'</h2><div class="sm m">'+esc(x.store)+' · '+esc(x.size||'Package size not entered')+'</div><div class="big">
+const TPL=[['Make dinner','17:30','daily'],['Meal prep','14:00','weekends'],['Workout','17:45','weekdays'],['Morning weigh-in','07:00','daily'],['Drink water','11:00','daily']];
+R.sched=()=>{const r=ld('rem',[]);return hd('DAILY LIFE','Schedule & Reminders','Browser alarms with Web Audio beep and snooze.')+`<div class="card"><h2>New reminder</h2><div class="row"><input id="rt" placeholder="Reminder title" style="flex:1;min-width:180px"><input id="rh" type="time" value="17:30"><select id="rr"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="once">Once</option></select><button class="btn" data-act="addR">Add</button></div><div class="row"><span class="m sm">Quick add:</span>${TPL.map((t,i)=>`<button class="btn s" data-act="tpl" data-i="${i}">${t[0]}</button>`).join('')}</div><div class="row"><button class="btn s" data-act="notif">Allow notifications</button><button class="btn s" data-act="test">Test alarm</button></div></div><div class="card"><h2>Your reminders</h2>${r.length?[...r].sort((a,b)=>a.time<b.time?-1:1).map(x=>`<div class="li"><span><input type="checkbox" data-ch="rem" data-id="${x.id}" ${x.on?'checked':''}> <b>${x.time}</b> ${esc(x.t)} <span class="tag">${x.rep}</span></span><button class="btn x" data-act="delR" data-id="${x.id}">✕</button></div>`).join(''):'<div class="empty">No reminders yet.</div>'}</div>`};
+R.projects=()=>hd('DAILY LIFE','Development Studio','Manage websites, applications, games and Unreal Engine projects.')+`<div class="grid"><div class="card"><h2>Active projects</h2><div class="li"><span>🌐 Bitcoin Cats</span><span class="tag g">Website</span></div><div class="li"><span>🎮 ECHO//CIRCUIT</span><span class="tag">Unreal Engine</span></div><div class="li"><span>✧ Personal AI OS</span><span class="tag g">Platform</span></div></div><div class="card"><h2>Windows worker</h2><div class="big">Ready to pair</div><p class="sm m">Pi coordinates tasks; Windows PC runs builds, Unreal Engine and tests.</p></div></div>`;
+
+/* 9. AI ASSISTANT, DEVICES, SETTINGS */
+const AG=['Coordinator','Health info','Genetics','Fitness coach','Nutrition','Grocery','Scheduler'];
+R.ai=()=>hd('SYSTEM','AI Assistant','Ask about health, food, training, groceries, DNA or your schedule.')+`<div class="tabs">${AG.map(a=>`<button class="${agent==a?'on':''}" data-act="agent" data-a="${a}">${a}</button>`).join('')}</div><div class="card"><div class="chat" id="chat"><p>Hi Craig. I’m your ${agent} agent. Try “remind me to make dinner at 5:30 pm”.</p></div><div class="row"><input id="q" placeholder="Ask ${agent}…" style="flex:1"><button class="btn" data-act="ask">Send</button></div></div>`;
+function reply(q){const s=q.toLowerCase(),tm=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);if(/remind|alarm/.test(s)){if(tm){let h=+tm[1]%12+(tm[3]=='pm'?12:0),t=(q.match(/(?:to|about)\s+(.+?)(?:\s+at\b|$)/i)||[,'Reminder'])[1],r=ld('rem',[]);r.push({id:Date.now(),t:t.charAt(0).toUpperCase()+t.slice(1),time:String(h).padStart(2,'0')+':'+(tm[2]||'00'),rep:'once',on:true});sv('rem',r);return`Done. Reminder set for ${String(h).padStart(2,'0')}:${tm[2]||'00'}: “${t}”.`}return'Tell me what and when, e.g. “remind me to meal prep at 2 pm”.'}if(/workout|train|gym/.test(s))return'Open Workouts to generate a 20–60 min session for home, gym, or outdoors.';if(/eat|meal|protein|calor|food/.test(s))return'Log meals in Food Diary or plan your week in Meal Planner.';if(/dna|ancestry|gene/.test(s))return'Upload your ancestry CSV or raw DNA checksum in DNA & Genetics. Everything stays local.';return`[${agent}] I can help set reminders, build workouts, track nutrition, or summarize your vitals.`}
+
+const DV=[['scale','Smart scales','ZoeTouch, Withings, Eufy'],['watch','Smartwatches','Apple, Galaxy, Garmin, Fitbit'],['ring','Smart rings','Oura, Whoop'],['bp','BP monitors','Omron, Withings BPM'],['glu','Glucose meters','Dexcom, FreeStyle Libre'],['cal','Phone & calendar','Android, Google Calendar']];
+R.devices=()=>{const d=ld('dev',{});return hd('SYSTEM','Devices & Sensors','Register your devices and sensors.')+`<div class="grid">${DV.map(x=>`<div class="card"><label><input type="checkbox" data-ch="dev" data-id="${x[0]}" ${d[x[0]]?'checked':''}> <b>${x[1]}</b></label><p class="sm m">${x[2]}</p><span class="tag ${d[x[0]]?'g':''}">${d[x[0]]?'In register':'Not in use'}</span></div>`).join('')}</div>`};
+R.set=()=>{const s=ld('set',{});return hd('SYSTEM','Settings & Privacy','Inspect, export and delete your data.')+`<div class="grid"><div class="card"><h2>Preferences</h2><div class="row"><input id="sp" placeholder="Postal code" value="${esc(s.pc||'')}"><input id="ss" placeholder="Preferred stores" value="${esc(s.st||'')}"><input id="sb" placeholder="Weekly budget" value="${esc(s.bd||'')}"><button class="btn s" data-act="saveS">Save</button></div></div><div class="card"><h2>Cloud AI sharing</h2><p class="sm m">Off by default.</p>${[['health','Health data'],['dna','DNA excerpts']].map(x=>`<label class="li"><span>${x[1]}</span><input type="checkbox" data-ch="share" data-id="${x[0]}" ${s[x[0]]?'checked':''}></label>`).join('')}</div><div class="card"><h2>Your data</h2><div class="row"><button class="btn s" data-act="exp">Export all (JSON)</button><button class="btn s" style="color:var(--r)" data-act="wipe">Delete everything</button></div></div></div>`};
+
+/* ENGINE */
+const spark=a=>{if(a.length<2)return'<div class="empty">Add at least two weigh-ins to see a trend.</div>';const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;return`<svg viewBox="0 0 300 75" style="width:100%;height:85px"><polyline fill="none" stroke="#59d6a0" stroke-width="2.5" points="${a.map((v,i)=>`${i/(a.length-1)*290+5},${68-(v-mn)/r*60}`).join(' ')}"/></svg><span class="sm m">Range ${mn}–${mx} kg across ${a.length} weigh-ins</span>`};
+function beep(){try{const a=beep.c||(beep.c=new AudioContext());[0,.3,.6].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+d);g.gain.setValueAtTime(0,a.currentTime+d+.18);o.start(a.currentTime+d);o.stop(a.currentTime+d+.2)})}catch(e){}}
+function fire(t){const a=$('#alarm');a.innerHTML=`<b>⏰ ${esc(t)}</b><span><button class="btn" data-act="snooze" data-t="${esc(t)}">Snooze 10 min</button> <button class="btn s" data-act="dismiss">Done</button></span>`;a.hidden=false;beep();clearInterval(ring);ring=setInterval(beep,4000);try{if(Notification.permission=='granted')new Notification('Personal AI OS',{body:t})}catch(e){}}
+function tick(){const d=new Date(),hm=d.toTimeString().slice(0,5),k=d.toLocaleDateString('en-CA')+hm,w=d.getDay(),rs=ld('rem',[]);let ch=0;rs.forEach(r=>{if(!r.on||r.time!=hm||r.last==k)return;if(r.rep=='weekdays'&&(w<1||w>5)||r.rep=='weekends'&&w>0&&w<6)return;r.last=k;if(r.rep=='once')r.on=false;ch=1;fire(r.t)});if(ch){sv('rem',rs);if(cur=='sched'||cur=='today')show()}snz=snz.filter(s=>{if(Date.now()>=s.at){fire(s.t);return false}return true})}
+function show(){cur=(location.hash.slice(1)in P)?location.hash.slice(1):'today';$('#main').innerHTML=R[cur]();$('#crumb').textContent=P[cur][0];if(cur=='lib')libRes();document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p==cur));$('#side').classList.remove('open');window.scrollTo(0,0)}
+$('#side').innerHTML='<div class="brand"><span>BB</span><div>BULKBUDDY<div class="sm m" style="font-weight:500;letter-spacing:0">Personal health &amp; fitness workspace</div></div></div>'+G.map(g=>`<div class="lb">${g[0]}</div>`+g[1].map(i=>`<a href="#${i}" data-p="${i}">${P[i][1]} ${P[i][0]}</a>`).join('')).join('')+'<div class="foot">● LOCAL-FIRST PROTOTYPE<br>External services and device sync are not connected.</div>';
+
+function openConfirm(title,body,cb){$('#cmTitle').textContent=title;$('#cmBody').textContent=body;cmCb=cb;$('#confirmModal').classList.add('open')}
+const A={
+  menu:()=>$('#side').classList.toggle('open'),
+  cmCancel:()=>$('#confirmModal').classList.remove('open'),
+  cmOk:()=>{$('#confirmModal').classList.remove('open');if(cmCb)cmCb()},
+  loadDemo:()=>{sv('targets',{k:2700,p:160,c:320,f:90,w:2500});sv('food',[{i:1,d:day(),n:'Eggs, toast & milk',m:'Breakfast',k:520,p:32,c:48,f:20},{i:2,d:day(),n:'Chicken & rice bowl',m:'Lunch',k:640,p:52,c:78,f:12},{i:3,d:day(),n:'Beef pasta',m:'Dinner',k:680,p:44,c:79,f:26}]);sv('vitals',[{k:'Weight',v:'68.4',src:'ZoeTouch scale',d:day()},{k:'Resting heart rate',v:'62',src:'Smartwatch / band',d:day()}]);sv('water',{[day()]:1600});toast('Demo data loaded');show()},
+  addV:()=>{const v=val('vv');if(!v)return toast('Enter a value');const a=ld('vitals',[]);a.push({k:val('vk'),v,src:val('vs'),d:day()});sv('vitals',a);show()},
+  delV:e=>{const a=ld('vitals',[]);a.splice(+e.dataset.i,1);sv('vitals',a);show()},
+  saveMN:()=>{sv('mednotes',$('#mn').value);toast('Notes saved locally')},
+  tab:e=>{dnaTab=e.dataset.t;show()},
+  clrAnc:()=>{sv('anc',[]);show()},
+  gen:()=>{const l=val('wl'),t=+val('wt'),w=ld('wk',[]),last=w.length?w[w.length-1].f:'',f={Upper:'Lower',Lower:'Full',Full:'Upper'}[last]||'Upper',n={20:4,30:5,45:6,60:7}[t],E=EX[l];plan={f,l:{home:'Home',gym:'Gym',out:'Outdoors'}[l],t,ex:(f=='Full'?[...E.Upper.slice(0,4),...E.Lower.slice(0,4)]:E[f]).slice(0,n),why:(last?`Last session was ${last.toLowerCase()}, so today balances with ${f.toLowerCase()}.`:'Starting with upper body.')+` Sized for ${t} min.`};$('#wo').innerHTML=woHTML()},
+  logWk:()=>{const w=ld('wk',[]);w.push({d:day(),f:plan.f,l:plan.l,n:plan.ex.length});sv('wk',w);plan=null;toast('Session logged');show()},
+  openMuscle:e=>{libCat=e.dataset.c;libEq='All';show()},
+  backMuscles:()=>{libCat='';show()},
+  setEq:e=>{libEq=e.dataset.e;show()},
+  useEx:e=>{pre=e.dataset.n;location.hash='#fit'},
+  addX:()=>{const n=val('xn');if(!n)return toast('Pick an exercise');const a=ld('sess',[]);a.push({i:Date.now(),d:day(),n,s:+val('xs')||1,r:+val('xr')||0,w:+val('xw')||0});sv('sess',a);pre='';show()},
+  delX:e=>{sv('sess',ld('sess',[]).filter(x=>x.i!=e.dataset.i));show()},
+  rest:e=>{clearInterval(rtm);let n=+e.dataset.n;rtm=setInterval(()=>{const el=$('#rt2');if(el)el.textContent=n+'s';if(n--<=0){clearInterval(rtm);if(el)el.textContent='Go!';beep()}},1000)},
+  addF:()=>{const n=val('fn');if(!n)return toast('Enter a food');const a=ld('food',[]);a.push({i:Date.now(),d:day(),n,m:val('fm'),k:+val('fk'),p:+val('fp'),c:+val('fc'),f:+val('ff')});sv('food',a);show()},
+  delF:e=>{sv('food',ld('food',[]).filter(x=>x.i!=e.dataset.i));show()},
+  saveT:()=>{sv('targets',{k:val('tk'),p:val('tp'),c:val('tc'),f:val('tf'),w:val('tw')});toast('Targets saved');show()},
+  water:e=>{const w=ld('water',{}),n=+e.dataset.n;w[day()]=n?(w[day()]||0)+n:0;sv('water',w);show()},
+  soon:()=>toast('Camera/barcode capture requires the mobile companion app'),
+  addRc:()=>{const n=val('rn');if(!n)return toast('Name the recipe');const r=ld('rcp',[]);r.push({id:Date.now(),n,sv:val('rs')||'1',k:val('rk'),p:val('rp'),c:val('rc'),f:val('rf'),ing:$('#ri').value.trim(),st:$('#rst').value.trim()});sv('rcp',r);show()},
+  delRc:e=>{sv('rcp',ld('rcp',[]).filter(x=>x.id!=e.dataset.i));show()},
+  starter:e=>{const x=STR[+e.dataset.i],r=ld('rcp',[]);r.push({id:Date.now(),n:x[0],sv:x[1],k:'',p:'',c:'',f:'',ing:x[2],st:x[3]});sv('rcp',r);show()},
+  logRc:e=>{const r=ld('rcp',[]).find(x=>x.id==e.dataset.i),h=new Date().getHours(),a=ld('food',[]);a.push({i:Date.now(),d:day(),n:r.n,m:h<11?'Breakfast':h<15?'Lunch':h<20?'Dinner':'Snack',k:+r.k||0,p:+r.p||0,c:+r.c||0,f:+r.f||0});sv('food',a);toast('Logged to Food Diary')},
+  ingRc:e=>addList(ld('rcp',[]).find(x=>x.id==e.dataset.i).ing.split('\n')),
+  wk:e=>{const n=+e.dataset.n;wo=n?wo+n:0;show()},
+  fillWk:()=>{const rc=ld('rcp',[]),mp=ld('mp',{});if(!rc.length)return toast('Add recipes first');let i=0;wdays().forEach(d=>{const k=d.toLocaleDateString('en-CA');mp[k]=mp[k]||{};['Lunch','Dinner'].forEach(n=>{if(!mp[k][n])mp[k][n]=rc[i++%rc.length].id})});sv('mp',mp);show()},
+  planList:()=>{const rc=ld('rcp',[]),mp=ld('mp',{}),c={};wdays().forEach(d=>Object.values(mp[d.toLocaleDateString('en-CA')]||{}).forEach(id=>{if(id)c[id]=(c[id]||0)+1}));const ls=[];rc.filter(r=>c[r.id]).forEach(r=>r.ing.split('\n').forEach(l=>ls.push(scl(l,c[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('No planned meals this week')},
+  prepList:()=>{const pp=ld('prep',{}),ls=[];ld('rcp',[]).filter(r=>pp[r.id]).forEach(r=>r.ing.split('\n').forEach(l=>ls.push(scl(l,pp[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('Enter servings first')},
+  prepRem:()=>{const r=ld('rem',[]);if(!r.some(x=>x.t=='Meal prep'))r.push({id:Date.now(),t:'Meal prep',time:'14:00',rep:'weekends',on:true});sv('rem',r);toast('Meal prep reminder set')},
+  pckReset:()=>{sv('pcheck',{});show()},
+  addL:e=>{const k=e.dataset.k,t=val(k+'i');if(!t)return;const a=ld(k,[]);a.push({t,e:k=='pantry'?val('pantryd'):''});sv(k,a);show()},
+  delL:e=>{const a=ld(e.dataset.k,[]);a.splice(+e.dataset.i,1);sv(e.dataset.k,a);show()},
+  addR:()=>{const t=val('rt');if(!t)return toast('Add a title');const r=ld('rem',[]);r.push({id:Date.now(),t,time:val('rh'),rep:val('rr'),on:true});sv('rem',r);show()},
+  tpl:e=>{const x=TPL[+e.dataset.i],r=ld('rem',[]);r.push({id:Date.now(),t:x[0],time:x[1],rep:x[2],on:true});sv('rem',r);show()},
+  delR:e=>{sv('rem',ld('rem',[]).filter(x=>x.id!=e.dataset.id));show()},
+  notif:()=>{try{Notification.requestPermission().then(p=>toast('Notifications: '+p))}catch(x){toast('Not supported')}},
+  test:()=>fire('Test alarm: this is what a reminder looks like'),
+  snooze:e=>{snz.push({t:e.dataset.t,at:Date.now()+6e5});A.dismiss();toast('Snoozed 10 minutes')},
+  dismiss:()=>{clearInterval(ring);$('#alarm').hidden=true},
+  addRec:e=>{const k=e.dataset.k,o=k=='labs'?{t:val('lt'),v:val('lv'),u:val('lu'),lo:val('llo'),hi:val('lhi'),d:val('ldt')||day()}:k=='appt'?{t:val('at'),d:val('ad'),n:val('an')}:{t:val('dt'),d:val('dd')||day(),n:val('dn')};if(!o.t||(k=='appt'&&!o.d))return toast('Add a name');o.i=Date.now();const a=ld(k,[]);a.push(o);sv(k,a);show()},
+  delRec:e=>{sv(e.dataset.k,ld(e.dataset.k,[]).filter(x=>x.i!=e.dataset.i));show()},
+  visit:()=>{const v=ld('vitals',[]),L=ld('labs',[]),last=MET.map(m=>{const x=v.filter(a=>a.k==m[0]).pop();return x?`${m[0]}: ${x.v} ${m[1]} (${x.src}, ${x.d})`:null}).filter(Boolean);const el=$('#vs');el.value=['CLINICIAN VISIT SUMMARY · '+day(),'','Measurements:',...(last.length?last:['None']),'','Labs:',...(L.length?L.slice(-10).map(x=>`${x.t}: ${x.v} ${x.u} (${x.d})`):['None']),'','Notes:',ld('mednotes','')||'None'].join('\n');el.select();try{document.execCommand('copy');toast('Summary created & copied')}catch(x){toast('Summary created')}},
+  agent:e=>{agent=e.dataset.a;show()},
+  ask:()=>{const q=val('q');if(!q)return;const c=$('#chat');c.insertAdjacentHTML('beforeend',`<p class="u">${esc(q)}</p><p>${esc(reply(q))}</p>`);$('#q').value='';c.scrollTop=c.scrollHeight},
+  saveS:()=>{const s=ld('set',{});s.pc=val('sp');s.st=val('ss');s.bd=val('sb');sv('set',s);toast('Saved')},
+  exp:()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>o[k]=ld(k.slice(4)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='personal-ai-os-export.json';a.click()},
+  wipe:()=>openConfirm('Delete everything?','This will permanently erase all Personal AI OS data on this device.',()=>{Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>localStorage.removeItem(k));toast('All data deleted');show()})
+};
+const C={
+  dev:e=>{const d=ld('dev',{});d[e.dataset.id]=e.checked;sv('dev',d);show()},
+  rem:e=>{const r=ld('rem',[]);r.forEach(x=>{if(x.id==e.dataset.id)x.on=e.checked});sv('rem',r);show()},
+  tick:e=>{const a=ld('list',[]);a[+e.dataset.i].x=e.checked;sv('list',a)},
+  share:e=>{const s=ld('set',{});s[e.dataset.id]=e.checked;sv('set',s)},
+  mp:e=>{const m=ld('mp',{});(m[e.dataset.d]=m[e.dataset.d]||{})[e.dataset.m]=e.value;sv('mp',m);show()},
+  prepn:e=>{const p=ld('prep',{});p[e.dataset.id]=+e.value||0;sv('prep',p);show()},
+  pck:e=>{const c=ld('pcheck',{});c[e.dataset.i]=e.checked;sv('pcheck',c)},
+  lib:()=>libRes(),
+  ancFile:e=>{const f=e.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=[];r.result.split(/\r?\n/).slice(1).forEach(l=>{const m=l.match(/^(?:"([^"]*)"|([^,]*)),(\d+),(\w+),(\d+),(\d+)/);if(m)rows.push([m[1]||m[2],+m[3],m[4],+m[5],+m[6]])});if(!rows.length)return toast('Invalid ancestry CSV');sv('anc',rows);show()};r.readAsText(f)},
+  rawFile:async e=>{const f=e.files[0];if(!f)return;const h=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());sv('raw',{name:f.name,size:f.size,fmt:(f.name.split('.').pop()||'unknown').toUpperCase(),date:day(),sha:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')});show()}
+};
+
+document.addEventListener('input',e=>{if(e.target.id=='ls')libRes()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-ch]');if(t&&C[t.dataset.ch])C[t.dataset.ch](t)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')A.ask()});
+addEventListener('hashchange',show);
+show();tick();setInterval(tick,15000);
+</script>
+</body>
+</html>+price.toFixed(2)+' <small class="sm m">CAD</small></div><div class="sm m">'+(regular?'Regular 
+const TPL=[['Make dinner','17:30','daily'],['Meal prep','14:00','weekends'],['Workout','17:45','weekdays'],['Morning weigh-in','07:00','daily'],['Drink water','11:00','daily']];
+R.sched=()=>{const r=ld('rem',[]);return hd('DAILY LIFE','Schedule & Reminders','Browser alarms with Web Audio beep and snooze.')+`<div class="card"><h2>New reminder</h2><div class="row"><input id="rt" placeholder="Reminder title" style="flex:1;min-width:180px"><input id="rh" type="time" value="17:30"><select id="rr"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="once">Once</option></select><button class="btn" data-act="addR">Add</button></div><div class="row"><span class="m sm">Quick add:</span>${TPL.map((t,i)=>`<button class="btn s" data-act="tpl" data-i="${i}">${t[0]}</button>`).join('')}</div><div class="row"><button class="btn s" data-act="notif">Allow notifications</button><button class="btn s" data-act="test">Test alarm</button></div></div><div class="card"><h2>Your reminders</h2>${r.length?[...r].sort((a,b)=>a.time<b.time?-1:1).map(x=>`<div class="li"><span><input type="checkbox" data-ch="rem" data-id="${x.id}" ${x.on?'checked':''}> <b>${x.time}</b> ${esc(x.t)} <span class="tag">${x.rep}</span></span><button class="btn x" data-act="delR" data-id="${x.id}">✕</button></div>`).join(''):'<div class="empty">No reminders yet.</div>'}</div>`};
+R.projects=()=>hd('DAILY LIFE','Development Studio','Manage websites, applications, games and Unreal Engine projects.')+`<div class="grid"><div class="card"><h2>Active projects</h2><div class="li"><span>🌐 Bitcoin Cats</span><span class="tag g">Website</span></div><div class="li"><span>🎮 ECHO//CIRCUIT</span><span class="tag">Unreal Engine</span></div><div class="li"><span>✧ Personal AI OS</span><span class="tag g">Platform</span></div></div><div class="card"><h2>Windows worker</h2><div class="big">Ready to pair</div><p class="sm m">Pi coordinates tasks; Windows PC runs builds, Unreal Engine and tests.</p></div></div>`;
+
+/* 9. AI ASSISTANT, DEVICES, SETTINGS */
+const AG=['Coordinator','Health info','Genetics','Fitness coach','Nutrition','Grocery','Scheduler'];
+R.ai=()=>hd('SYSTEM','AI Assistant','Ask about health, food, training, groceries, DNA or your schedule.')+`<div class="tabs">${AG.map(a=>`<button class="${agent==a?'on':''}" data-act="agent" data-a="${a}">${a}</button>`).join('')}</div><div class="card"><div class="chat" id="chat"><p>Hi Craig. I’m your ${agent} agent. Try “remind me to make dinner at 5:30 pm”.</p></div><div class="row"><input id="q" placeholder="Ask ${agent}…" style="flex:1"><button class="btn" data-act="ask">Send</button></div></div>`;
+function reply(q){const s=q.toLowerCase(),tm=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);if(/remind|alarm/.test(s)){if(tm){let h=+tm[1]%12+(tm[3]=='pm'?12:0),t=(q.match(/(?:to|about)\s+(.+?)(?:\s+at\b|$)/i)||[,'Reminder'])[1],r=ld('rem',[]);r.push({id:Date.now(),t:t.charAt(0).toUpperCase()+t.slice(1),time:String(h).padStart(2,'0')+':'+(tm[2]||'00'),rep:'once',on:true});sv('rem',r);return`Done. Reminder set for ${String(h).padStart(2,'0')}:${tm[2]||'00'}: “${t}”.`}return'Tell me what and when, e.g. “remind me to meal prep at 2 pm”.'}if(/workout|train|gym/.test(s))return'Open Workouts to generate a 20–60 min session for home, gym, or outdoors.';if(/eat|meal|protein|calor|food/.test(s))return'Log meals in Food Diary or plan your week in Meal Planner.';if(/dna|ancestry|gene/.test(s))return'Upload your ancestry CSV or raw DNA checksum in DNA & Genetics. Everything stays local.';return`[${agent}] I can help set reminders, build workouts, track nutrition, or summarize your vitals.`}
+
+const DV=[['scale','Smart scales','ZoeTouch, Withings, Eufy'],['watch','Smartwatches','Apple, Galaxy, Garmin, Fitbit'],['ring','Smart rings','Oura, Whoop'],['bp','BP monitors','Omron, Withings BPM'],['glu','Glucose meters','Dexcom, FreeStyle Libre'],['cal','Phone & calendar','Android, Google Calendar']];
+R.devices=()=>{const d=ld('dev',{});return hd('SYSTEM','Devices & Sensors','Register your devices and sensors.')+`<div class="grid">${DV.map(x=>`<div class="card"><label><input type="checkbox" data-ch="dev" data-id="${x[0]}" ${d[x[0]]?'checked':''}> <b>${x[1]}</b></label><p class="sm m">${x[2]}</p><span class="tag ${d[x[0]]?'g':''}">${d[x[0]]?'In register':'Not in use'}</span></div>`).join('')}</div>`};
+R.set=()=>{const s=ld('set',{});return hd('SYSTEM','Settings & Privacy','Inspect, export and delete your data.')+`<div class="grid"><div class="card"><h2>Preferences</h2><div class="row"><input id="sp" placeholder="Postal code" value="${esc(s.pc||'')}"><input id="ss" placeholder="Preferred stores" value="${esc(s.st||'')}"><input id="sb" placeholder="Weekly budget" value="${esc(s.bd||'')}"><button class="btn s" data-act="saveS">Save</button></div></div><div class="card"><h2>Cloud AI sharing</h2><p class="sm m">Off by default.</p>${[['health','Health data'],['dna','DNA excerpts']].map(x=>`<label class="li"><span>${x[1]}</span><input type="checkbox" data-ch="share" data-id="${x[0]}" ${s[x[0]]?'checked':''}></label>`).join('')}</div><div class="card"><h2>Your data</h2><div class="row"><button class="btn s" data-act="exp">Export all (JSON)</button><button class="btn s" style="color:var(--r)" data-act="wipe">Delete everything</button></div></div></div>`};
+
+/* ENGINE */
+const spark=a=>{if(a.length<2)return'<div class="empty">Add at least two weigh-ins to see a trend.</div>';const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;return`<svg viewBox="0 0 300 75" style="width:100%;height:85px"><polyline fill="none" stroke="#59d6a0" stroke-width="2.5" points="${a.map((v,i)=>`${i/(a.length-1)*290+5},${68-(v-mn)/r*60}`).join(' ')}"/></svg><span class="sm m">Range ${mn}–${mx} kg across ${a.length} weigh-ins</span>`};
+function beep(){try{const a=beep.c||(beep.c=new AudioContext());[0,.3,.6].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+d);g.gain.setValueAtTime(0,a.currentTime+d+.18);o.start(a.currentTime+d);o.stop(a.currentTime+d+.2)})}catch(e){}}
+function fire(t){const a=$('#alarm');a.innerHTML=`<b>⏰ ${esc(t)}</b><span><button class="btn" data-act="snooze" data-t="${esc(t)}">Snooze 10 min</button> <button class="btn s" data-act="dismiss">Done</button></span>`;a.hidden=false;beep();clearInterval(ring);ring=setInterval(beep,4000);try{if(Notification.permission=='granted')new Notification('Personal AI OS',{body:t})}catch(e){}}
+function tick(){const d=new Date(),hm=d.toTimeString().slice(0,5),k=d.toLocaleDateString('en-CA')+hm,w=d.getDay(),rs=ld('rem',[]);let ch=0;rs.forEach(r=>{if(!r.on||r.time!=hm||r.last==k)return;if(r.rep=='weekdays'&&(w<1||w>5)||r.rep=='weekends'&&w>0&&w<6)return;r.last=k;if(r.rep=='once')r.on=false;ch=1;fire(r.t)});if(ch){sv('rem',rs);if(cur=='sched'||cur=='today')show()}snz=snz.filter(s=>{if(Date.now()>=s.at){fire(s.t);return false}return true})}
+function show(){cur=(location.hash.slice(1)in P)?location.hash.slice(1):'today';$('#main').innerHTML=R[cur]();$('#crumb').textContent=P[cur][0];if(cur=='lib')libRes();document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.dataset.p==cur));$('#side').classList.remove('open');window.scrollTo(0,0)}
+$('#side').innerHTML='<div class="brand"><span>BB</span><div>BULKBUDDY<div class="sm m" style="font-weight:500;letter-spacing:0">Personal health &amp; fitness workspace</div></div></div>'+G.map(g=>`<div class="lb">${g[0]}</div>`+g[1].map(i=>`<a href="#${i}" data-p="${i}">${P[i][1]} ${P[i][0]}</a>`).join('')).join('')+'<div class="foot">● LOCAL-FIRST PROTOTYPE<br>External services and device sync are not connected.</div>';
+
+function openConfirm(title,body,cb){$('#cmTitle').textContent=title;$('#cmBody').textContent=body;cmCb=cb;$('#confirmModal').classList.add('open')}
+const A={
+  menu:()=>$('#side').classList.toggle('open'),
+  cmCancel:()=>$('#confirmModal').classList.remove('open'),
+  cmOk:()=>{$('#confirmModal').classList.remove('open');if(cmCb)cmCb()},
+  loadDemo:()=>{sv('targets',{k:2700,p:160,c:320,f:90,w:2500});sv('food',[{i:1,d:day(),n:'Eggs, toast & milk',m:'Breakfast',k:520,p:32,c:48,f:20},{i:2,d:day(),n:'Chicken & rice bowl',m:'Lunch',k:640,p:52,c:78,f:12},{i:3,d:day(),n:'Beef pasta',m:'Dinner',k:680,p:44,c:79,f:26}]);sv('vitals',[{k:'Weight',v:'68.4',src:'ZoeTouch scale',d:day()},{k:'Resting heart rate',v:'62',src:'Smartwatch / band',d:day()}]);sv('water',{[day()]:1600});toast('Demo data loaded');show()},
+  addV:()=>{const v=val('vv');if(!v)return toast('Enter a value');const a=ld('vitals',[]);a.push({k:val('vk'),v,src:val('vs'),d:day()});sv('vitals',a);show()},
+  delV:e=>{const a=ld('vitals',[]);a.splice(+e.dataset.i,1);sv('vitals',a);show()},
+  saveMN:()=>{sv('mednotes',$('#mn').value);toast('Notes saved locally')},
+  tab:e=>{dnaTab=e.dataset.t;show()},
+  clrAnc:()=>{sv('anc',[]);show()},
+  gen:()=>{const l=val('wl'),t=+val('wt'),w=ld('wk',[]),last=w.length?w[w.length-1].f:'',f={Upper:'Lower',Lower:'Full',Full:'Upper'}[last]||'Upper',n={20:4,30:5,45:6,60:7}[t],E=EX[l];plan={f,l:{home:'Home',gym:'Gym',out:'Outdoors'}[l],t,ex:(f=='Full'?[...E.Upper.slice(0,4),...E.Lower.slice(0,4)]:E[f]).slice(0,n),why:(last?`Last session was ${last.toLowerCase()}, so today balances with ${f.toLowerCase()}.`:'Starting with upper body.')+` Sized for ${t} min.`};$('#wo').innerHTML=woHTML()},
+  logWk:()=>{const w=ld('wk',[]);w.push({d:day(),f:plan.f,l:plan.l,n:plan.ex.length});sv('wk',w);plan=null;toast('Session logged');show()},
+  openMuscle:e=>{libCat=e.dataset.c;libEq='All';show()},
+  backMuscles:()=>{libCat='';show()},
+  setEq:e=>{libEq=e.dataset.e;show()},
+  useEx:e=>{pre=e.dataset.n;location.hash='#fit'},
+  addX:()=>{const n=val('xn');if(!n)return toast('Pick an exercise');const a=ld('sess',[]);a.push({i:Date.now(),d:day(),n,s:+val('xs')||1,r:+val('xr')||0,w:+val('xw')||0});sv('sess',a);pre='';show()},
+  delX:e=>{sv('sess',ld('sess',[]).filter(x=>x.i!=e.dataset.i));show()},
+  rest:e=>{clearInterval(rtm);let n=+e.dataset.n;rtm=setInterval(()=>{const el=$('#rt2');if(el)el.textContent=n+'s';if(n--<=0){clearInterval(rtm);if(el)el.textContent='Go!';beep()}},1000)},
+  addF:()=>{const n=val('fn');if(!n)return toast('Enter a food');const a=ld('food',[]);a.push({i:Date.now(),d:day(),n,m:val('fm'),k:+val('fk'),p:+val('fp'),c:+val('fc'),f:+val('ff')});sv('food',a);show()},
+  delF:e=>{sv('food',ld('food',[]).filter(x=>x.i!=e.dataset.i));show()},
+  saveT:()=>{sv('targets',{k:val('tk'),p:val('tp'),c:val('tc'),f:val('tf'),w:val('tw')});toast('Targets saved');show()},
+  water:e=>{const w=ld('water',{}),n=+e.dataset.n;w[day()]=n?(w[day()]||0)+n:0;sv('water',w);show()},
+  soon:()=>toast('Camera/barcode capture requires the mobile companion app'),
+  addRc:()=>{const n=val('rn');if(!n)return toast('Name the recipe');const r=ld('rcp',[]);r.push({id:Date.now(),n,sv:val('rs')||'1',k:val('rk'),p:val('rp'),c:val('rc'),f:val('rf'),ing:$('#ri').value.trim(),st:$('#rst').value.trim()});sv('rcp',r);show()},
+  delRc:e=>{sv('rcp',ld('rcp',[]).filter(x=>x.id!=e.dataset.i));show()},
+  starter:e=>{const x=STR[+e.dataset.i],r=ld('rcp',[]);r.push({id:Date.now(),n:x[0],sv:x[1],k:'',p:'',c:'',f:'',ing:x[2],st:x[3]});sv('rcp',r);show()},
+  logRc:e=>{const r=ld('rcp',[]).find(x=>x.id==e.dataset.i),h=new Date().getHours(),a=ld('food',[]);a.push({i:Date.now(),d:day(),n:r.n,m:h<11?'Breakfast':h<15?'Lunch':h<20?'Dinner':'Snack',k:+r.k||0,p:+r.p||0,c:+r.c||0,f:+r.f||0});sv('food',a);toast('Logged to Food Diary')},
+  ingRc:e=>addList(ld('rcp',[]).find(x=>x.id==e.dataset.i).ing.split('\n')),
+  wk:e=>{const n=+e.dataset.n;wo=n?wo+n:0;show()},
+  fillWk:()=>{const rc=ld('rcp',[]),mp=ld('mp',{});if(!rc.length)return toast('Add recipes first');let i=0;wdays().forEach(d=>{const k=d.toLocaleDateString('en-CA');mp[k]=mp[k]||{};['Lunch','Dinner'].forEach(n=>{if(!mp[k][n])mp[k][n]=rc[i++%rc.length].id})});sv('mp',mp);show()},
+  planList:()=>{const rc=ld('rcp',[]),mp=ld('mp',{}),c={};wdays().forEach(d=>Object.values(mp[d.toLocaleDateString('en-CA')]||{}).forEach(id=>{if(id)c[id]=(c[id]||0)+1}));const ls=[];rc.filter(r=>c[r.id]).forEach(r=>r.ing.split('\n').forEach(l=>ls.push(scl(l,c[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('No planned meals this week')},
+  prepList:()=>{const pp=ld('prep',{}),ls=[];ld('rcp',[]).filter(r=>pp[r.id]).forEach(r=>r.ing.split('\n').forEach(l=>ls.push(scl(l,pp[r.id]/(+r.sv||1)))));ls.length?addList(ls):toast('Enter servings first')},
+  prepRem:()=>{const r=ld('rem',[]);if(!r.some(x=>x.t=='Meal prep'))r.push({id:Date.now(),t:'Meal prep',time:'14:00',rep:'weekends',on:true});sv('rem',r);toast('Meal prep reminder set')},
+  pckReset:()=>{sv('pcheck',{});show()},
+  addL:e=>{const k=e.dataset.k,t=val(k+'i');if(!t)return;const a=ld(k,[]);a.push({t,e:k=='pantry'?val('pantryd'):''});sv(k,a);show()},
+  delL:e=>{const a=ld(e.dataset.k,[]);a.splice(+e.dataset.i,1);sv(e.dataset.k,a);show()},
+  addR:()=>{const t=val('rt');if(!t)return toast('Add a title');const r=ld('rem',[]);r.push({id:Date.now(),t,time:val('rh'),rep:val('rr'),on:true});sv('rem',r);show()},
+  tpl:e=>{const x=TPL[+e.dataset.i],r=ld('rem',[]);r.push({id:Date.now(),t:x[0],time:x[1],rep:x[2],on:true});sv('rem',r);show()},
+  delR:e=>{sv('rem',ld('rem',[]).filter(x=>x.id!=e.dataset.id));show()},
+  notif:()=>{try{Notification.requestPermission().then(p=>toast('Notifications: '+p))}catch(x){toast('Not supported')}},
+  test:()=>fire('Test alarm: this is what a reminder looks like'),
+  snooze:e=>{snz.push({t:e.dataset.t,at:Date.now()+6e5});A.dismiss();toast('Snoozed 10 minutes')},
+  dismiss:()=>{clearInterval(ring);$('#alarm').hidden=true},
+  addRec:e=>{const k=e.dataset.k,o=k=='labs'?{t:val('lt'),v:val('lv'),u:val('lu'),lo:val('llo'),hi:val('lhi'),d:val('ldt')||day()}:k=='appt'?{t:val('at'),d:val('ad'),n:val('an')}:{t:val('dt'),d:val('dd')||day(),n:val('dn')};if(!o.t||(k=='appt'&&!o.d))return toast('Add a name');o.i=Date.now();const a=ld(k,[]);a.push(o);sv(k,a);show()},
+  delRec:e=>{sv(e.dataset.k,ld(e.dataset.k,[]).filter(x=>x.i!=e.dataset.i));show()},
+  visit:()=>{const v=ld('vitals',[]),L=ld('labs',[]),last=MET.map(m=>{const x=v.filter(a=>a.k==m[0]).pop();return x?`${m[0]}: ${x.v} ${m[1]} (${x.src}, ${x.d})`:null}).filter(Boolean);const el=$('#vs');el.value=['CLINICIAN VISIT SUMMARY · '+day(),'','Measurements:',...(last.length?last:['None']),'','Labs:',...(L.length?L.slice(-10).map(x=>`${x.t}: ${x.v} ${x.u} (${x.d})`):['None']),'','Notes:',ld('mednotes','')||'None'].join('\n');el.select();try{document.execCommand('copy');toast('Summary created & copied')}catch(x){toast('Summary created')}},
+  agent:e=>{agent=e.dataset.a;show()},
+  ask:()=>{const q=val('q');if(!q)return;const c=$('#chat');c.insertAdjacentHTML('beforeend',`<p class="u">${esc(q)}</p><p>${esc(reply(q))}</p>`);$('#q').value='';c.scrollTop=c.scrollHeight},
+  saveS:()=>{const s=ld('set',{});s.pc=val('sp');s.st=val('ss');s.bd=val('sb');sv('set',s);toast('Saved')},
+  exp:()=>{const o={};Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>o[k]=ld(k.slice(4)));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='personal-ai-os-export.json';a.click()},
+  wipe:()=>openConfirm('Delete everything?','This will permanently erase all Personal AI OS data on this device.',()=>{Object.keys(localStorage).filter(k=>k.startsWith('pai.')).forEach(k=>localStorage.removeItem(k));toast('All data deleted');show()})
+};
+const C={
+  dev:e=>{const d=ld('dev',{});d[e.dataset.id]=e.checked;sv('dev',d);show()},
+  rem:e=>{const r=ld('rem',[]);r.forEach(x=>{if(x.id==e.dataset.id)x.on=e.checked});sv('rem',r);show()},
+  tick:e=>{const a=ld('list',[]);a[+e.dataset.i].x=e.checked;sv('list',a)},
+  share:e=>{const s=ld('set',{});s[e.dataset.id]=e.checked;sv('set',s)},
+  mp:e=>{const m=ld('mp',{});(m[e.dataset.d]=m[e.dataset.d]||{})[e.dataset.m]=e.value;sv('mp',m);show()},
+  prepn:e=>{const p=ld('prep',{});p[e.dataset.id]=+e.value||0;sv('prep',p);show()},
+  pck:e=>{const c=ld('pcheck',{});c[e.dataset.i]=e.checked;sv('pcheck',c)},
+  lib:()=>libRes(),
+  ancFile:e=>{const f=e.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const rows=[];r.result.split(/\r?\n/).slice(1).forEach(l=>{const m=l.match(/^(?:"([^"]*)"|([^,]*)),(\d+),(\w+),(\d+),(\d+)/);if(m)rows.push([m[1]||m[2],+m[3],m[4],+m[5],+m[6]])});if(!rows.length)return toast('Invalid ancestry CSV');sv('anc',rows);show()};r.readAsText(f)},
+  rawFile:async e=>{const f=e.files[0];if(!f)return;const h=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());sv('raw',{name:f.name,size:f.size,fmt:(f.name.split('.').pop()||'unknown').toUpperCase(),date:day(),sha:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')});show()}
+};
+
+document.addEventListener('input',e=>{if(e.target.id=='ls')libRes()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&A[t.dataset.act])A[t.dataset.act](t)});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-ch]');if(t&&C[t.dataset.ch])C[t.dataset.ch](t)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')A.ask()});
+addEventListener('hashchange',show);
+show();tick();setInterval(tick,15000);
+</script>
+</body>
+</html>+regular.toFixed(2)+' · '+(saved?saved+'% below regular':'No discount recorded'):'Regular price not recorded')+'</div><div class="li"><span>Comparable unit price</span><b>'+unit(x)+'</b></div><div class="sm m">Checked '+esc(x.checked||'time not recorded')+'</div><div class="row">'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">View source flyer</a>':'<span class="sm m">No source link saved</span>')+'<button class="btn s" data-act="offerToList" data-i="'+i+'">Add to shopping list</button></div></div>';
+  }).join('');
+  return hd('DAILY LIFE','Groceries & Pantry','Shopping list, pantry inventory with expiry tracking, and source-verified Canadian offers.')+
+    '<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Verified saved flyer offers</h2><p class="sm m">Only offers you have recorded from a flyer, retailer or receipt appear here. Prices are not live unless a source integration is connected.</p></div><a href="#food">Open Food Explorer →</a></div>'+(offerCards?'<div class="grid">'+offerCards+'</div>':'<div class="empty">No verified offers saved yet. Open Food Search &amp; Diary → Sales &amp; Flyers to add an offer with its source and expiry date. No sample prices are shown.</div>')+'</div>'+
+    '<div class="grid"><div class="card"><h2>Shopping list</h2>'+lst('list','Add item')+'</div><div class="card"><h2>Pantry &amp; fridge</h2>'+lst('pantry','Item')+'<p class="sm m">Optional expiry date. Expiry labels are reminders, not food-safety determinations.</p></div></div>';
+};
 const TPL=[['Make dinner','17:30','daily'],['Meal prep','14:00','weekends'],['Workout','17:45','weekdays'],['Morning weigh-in','07:00','daily'],['Drink water','11:00','daily']];
 R.sched=()=>{const r=ld('rem',[]);return hd('DAILY LIFE','Schedule & Reminders','Browser alarms with Web Audio beep and snooze.')+`<div class="card"><h2>New reminder</h2><div class="row"><input id="rt" placeholder="Reminder title" style="flex:1;min-width:180px"><input id="rh" type="time" value="17:30"><select id="rr"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option><option value="once">Once</option></select><button class="btn" data-act="addR">Add</button></div><div class="row"><span class="m sm">Quick add:</span>${TPL.map((t,i)=>`<button class="btn s" data-act="tpl" data-i="${i}">${t[0]}</button>`).join('')}</div><div class="row"><button class="btn s" data-act="notif">Allow notifications</button><button class="btn s" data-act="test">Test alarm</button></div></div><div class="card"><h2>Your reminders</h2>${r.length?[...r].sort((a,b)=>a.time<b.time?-1:1).map(x=>`<div class="li"><span><input type="checkbox" data-ch="rem" data-id="${x.id}" ${x.on?'checked':''}> <b>${x.time}</b> ${esc(x.t)} <span class="tag">${x.rep}</span></span><button class="btn x" data-act="delR" data-id="${x.id}">✕</button></div>`).join(''):'<div class="empty">No reminders yet.</div>'}</div>`};
 R.projects=()=>hd('DAILY LIFE','Development Studio','Manage websites, applications, games and Unreal Engine projects.')+`<div class="grid"><div class="card"><h2>Active projects</h2><div class="li"><span>🌐 Bitcoin Cats</span><span class="tag g">Website</span></div><div class="li"><span>🎮 ECHO//CIRCUIT</span><span class="tag">Unreal Engine</span></div><div class="li"><span>✧ Personal AI OS</span><span class="tag g">Platform</span></div></div><div class="card"><h2>Windows worker</h2><div class="big">Ready to pair</div><p class="sm m">Pi coordinates tasks; Windows PC runs builds, Unreal Engine and tests.</p></div></div>`;
