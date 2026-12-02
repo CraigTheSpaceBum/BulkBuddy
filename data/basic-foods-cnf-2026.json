@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "bulkbuddy-cnfs-2026-starter",
+  "title": "BulkBuddy Canadian basic foods starter catalogue",
+  "version": "2026.12.02",
+  "status": "starter-subset",
+  "description": "A small automatically loaded generic-food starter set. It is not the complete Canadian Nutrient File. Entries use CNF 2026 per-100-g edible-portion values and published CNF household measures where listed.",
+  "basis": "Per 100 g edible portion unless a serving definition states otherwise.",
+  "license": "Open Government Licence – Canada (underlying Canadian Nutrient File data).",
+  "originalDatasetUrl": "https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109",
+  "officialHealthCanadaOverviewUrl": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-about-us.html",
+  "foods": [
+    {
+      "id": "cnf-seed-1696",
+      "code": "1696",
+      "sourceRecordId": "1696",
+      "name": "Apple, raw, with skin",
+      "altName": "Apple, fresh, raw, with peel",
+      "aliases": [
+        "apple",
+        "apples",
+        "raw apple",
+        "fresh apple",
+        "apple with skin",
+        "apple with peel"
+      ],
+      "brand": "",
+      "category": "Fruits and fruit juices",
+      "source": "Health Canada · CNF 2026",
+      "sourceUrl": "https://nutraplanner.com/canadian-nutrient-file/foods/1696",
+      "servingSourceUrl": "https://aliments-nutrition.canada.ca/cnf-fce/serving-portion?id=1696",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": {
+        "k": 52,
+        "p": 0.26,
+        "f": 0.17,
+        "c": 13.81,
+        "fiber": 1.9,
+        "sugar": 10.39,
+        "sodium": 1,
+        "potassium": 107,
+        "phosphorus": 11
+      },
+      "servings": [
+        {
+          "name": "1 medium apple",
+          "grams": 182
+        },
+        {
+          "name": "1 small apple",
+          "grams": 149
+        },
+        {
+          "name": "1 large apple",
+          "grams": 223
+        },
+        {
+          "name": "250 ml, sliced",
+          "grams": 115.2
+        },
+        {
+          "name": "250 ml, chopped",
+          "grams": 132.1
+        }
+      ]
+    },
+    {
+      "id": "cnf-seed-4523",
+      "code": "4523",
+      "sourceRecordId": "4523",
+      "name": "Grains, rice, white, long-grain, regular, cooked",
+      "altName": "White rice, cooked",
+      "aliases": [
+        "rice",
+        "white rice",
+        "cooked rice",
+        "long grain rice",
+        "regular white rice",
+        "boiled rice"
+      ],
+      "brand": "",
+      "category": "Cereals, Grains and Pasta",
+      "source": "Health Canada · CNF 2026",
+      "sourceUrl": "https://nutraplanner.com/canadian-nutrient-file/foods/4523",
+      "servingSourceUrl": "https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=4523",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": {
+        "k": 130,
+        "p": 2.69,
+        "f": 0.28,
+        "c": 28.17,
+        "fiber": 0.4,
+        "sugar": 0.05,
+        "sodium": 1,
+        "potassium": 35,
+        "phosphorus": 43,
+        "calcium": 10,
+        "iron": 0.2
+      },
+      "servings": [
+        {
+          "name": "250 ml cooked rice",
+          "grams": 166.9
+        },
+        {
+          "name": "125 ml cooked rice",
+          "grams": 83.5
+        },
+        {
+          "name": "100 ml cooked rice",
+          "grams": 66.8
+        }
+      ]
+    },
+    {
+      "id": "cnf-seed-1704",
+      "code": "1704",
+      "sourceRecordId": "1704",
+      "name": "Banana, raw",
+      "altName": "Fresh banana",
+      "aliases": [
+        "banana",
+        "bananas",
+        "raw banana",
+        "fresh banana"
+      ],
+      "brand": "",
+      "category": "Fruits and fruit juices",
+      "source": "Health Canada · CNF 2026",
+      "sourceUrl": "https://nutraplanner.com/canadian-nutrient-file/foods/1704",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": {
+        "k": 89,
+        "p": 1.09,
+        "f": 0.33,
+        "c": 22.84,
+        "fiber": 1.7,
+        "sugar": 12.23,
+        "sodium": 1,
+        "potassium": 358,
+        "phosphorus": 22,
+        "calcium": 5
+      },
+      "servings": []
+    },
+    {
+      "id": "cnf-seed-2478",
+      "code": "2478",
+      "sourceRecordId": "2478",
+      "name": "Potato, flesh and skin, baked",
+      "altName": "Baked potato with skin",
+      "aliases": [
+        "potato",
+        "potatoes",
+        "baked potato",
+        "potato baked",
+        "jacket potato"
+      ],
+      "brand": "",
+      "category": "Vegetables and Vegetable Products",
+      "source": "Health Canada · CNF 2026",
+      "sourceUrl": "https://nutraplanner.com/canadian-nutrient-file/foods/2478",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": {
+        "k": 93,
+        "p": 2.5,
+        "f": 0.13,
+        "c": 21.15,
+        "fiber": 2.2,
+        "sugar": 1.18,
+        "sodium": 10,
+        "potassium": 535,
+        "phosphorus": 70,
+        "calcium": 15,
+        "iron": 1.08
+      },
+      "servings": [
+        {
+          "name": "1 medium baked potato",
+          "grams": 173
+        },
+        {
+          "name": "1/2 medium baked potato",
+          "grams": 86.5
+        },
+        {
+          "name": "1 small baked potato",
+          "grams": 138
+        },
+        {
+          "name": "1 large baked potato",
+          "grams": 299
+        }
+      ]
+    },
+    {
+      "id": "cnf-seed-2374",
+      "code": "2374",
+      "sourceRecordId": "2374",
+      "name": "Broccoli, raw",
+      "altName": "Fresh raw broccoli",
+      "aliases": [
+        "broccoli",
+        "raw broccoli",
+        "fresh broccoli"
+      ],
+      "brand": "",
+      "category": "Vegetables and Vegetable Products",
+      "source": "Health Canada · CNF 2026",
+      "sourceUrl": "https://nutraplanner.com/canadian-nutrient-file/foods/2374",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": {
+        "k": 34,
+        "p": 2.82,
+        "f": 0.37,
+        "c": 6.64,
+        "fiber": 2.4,
+        "sugar": 1.7,
+        "sodium": 33,
+        "potassium": 316,
+        "phosphorus": 66,
+        "calcium": 47,
+        "iron": 0.73,
+        "vitC": 89.2
+      },
+      "servings": [
+        {
+          "name": "1 broccoli spear",
+          "grams": 31
+        },
+        {
+          "name": "1 broccoli stalk",
+          "grams": 151
+        },
+        {
+          "name": "250 ml chopped broccoli",
+          "grams": 93
+        }
+      ]
+    },
+    {
+      "id": "cnf-seed-2380",
+      "code": "2380",
+      "sourceRecordId": "2380",
+      "name": "Carrot, raw",
+      "altName": "Fresh raw carrot",
+      "aliases": [
+        "carrot",
+        "carrots",
+        "raw carrot",
+        "fresh carrot"
+      ],
+      "brand": "",
+      "category": "Vegetables and Vegetable Products",
+      "source": "Health Canada · CNF 2026",
+      "sourceUrl": "https://nutraplanner.com/canadian-nutrient-file/foods/2380",
+      "basis": "per 100 g edible portion",
+      "isStarter": true,
+      "custom": false,
+      "nutrients": {
+        "k": 41,
+        "p": 0.93,
+        "f": 0.24,
+        "c": 9.58,
+        "fiber": 2.4,
+        "sugar": 4.74,
+        "sodium": 69,
+        "potassium": 320,
+        "phosphorus": 35,
+        "calcium": 33,
+        "iron": 0.3,
+        "vitC": 5.9
+      },
+      "servings": [
+        {
+          "name": "1 medium carrot",
+          "grams": 61
+        },
+        {
+          "name": "1 large carrot",
+          "grams": 72
+        },
+        {
+          "name": "1 small carrot",
+          "grams": 50
+        },
+        {
+          "name": "250 ml sliced carrot",
+          "grams": 128.9
+        }
+      ]
+    }
+  ]
+}
