@@ -1,54 +1,54 @@
 # BulkBuddy Food Explorer & Nutrition Data Design
 
-## Product intent
-Extend the Personal AI OS nutrition area into a Cronometer-inspired food search, nutrient inspection, food diary, history and Canadian grocery offer workflow. Preserve the existing dark navy/blue/purple design system and local-first privacy model. This is a feature specification and integration contract, not a claim that every external feed is connected.
+## User journey
 
-## User experience
-- Food Search & Diary page with Food Search, Food History, Saved Foods and Sales & Flyers tabs.
-- Search generic foods, branded packaged foods and barcodes. Show product photo, brand and brand mark when supplied, serving information, source attribution and label completeness.
-- Food details support amount, serving size, meal category, timestamp and a complete nutrient summary.
-- Daily energy summary, macro energy split, configurable energy/protein/carbohydrate/fat targets, progress bars and highlighted nutrients.
-- History supports timestamped entries; saved foods support repeat lookup.
-- Sales & Flyers stores verified retailer offers, package size, sale/regular price, expiry, source URL and checked timestamp. Normalize unit prices when package quantity can be parsed.
-- Food search results can feed recipes, meal planner, grocery list, pantry and reports.
+The interaction is modelled on the familiar Cronometer Add Food pattern without copying its branding or exact interface:
 
-## Data-source policy
-1. **Canadian Nutrient File (CNF):** preferred reference for generic Canadian foods. Production backend should ingest a versioned local dataset and retain CNF food identifier, release/version, nutrient identifiers and units.
-2. **Open Food Facts:** current browser search adapter for packaged/barcoded foods, product photos, brand metadata and declared label nutrients. Persist barcode, source URL, retrieval timestamp, completeness and attribution. User-contributed label data varies in quality; do not present it as laboratory analysis.
-3. **Barcode and image capture:** mobile companion/browser camera flow; resolve barcode against OFF first, then CNF/manual fallback. Meal-photo estimates must be marked estimates and require confirmation before logging.
-4. **Canadian flyer/pricing sources:** Flipp and retailer feeds/sites only through permitted/approved access. Keep retailer, offer ID, source URL, observed time, valid dates, loyalty conditions, package size, regular price, sale price and normalized CAD/unit. Receipts are observed checkout prices, not flyer claims. Never fabricate current deals or imply live coverage without a configured provider.
-5. **Provenance:** every food/nutrient and offer carries source, source record ID/URL, retrieved/verified timestamp, confidence/completeness and user override state. Keep source values and user edits separately.
+- A vertically scrollable search result list shows the food image, name, brand/category, data source, energy/protein preview and serving hint.
+- Selecting a result opens a dedicated dialog, instead of leaving the user with an inline side panel.
+- The dialog contains food image and photo actions, quantity, serving size, meal group, local timestamp, explicit gram amount, energy/macronutrient summary, contribution to the user's daily targets, and the complete nutrient table.
+- Nutrient rows retain units and source records. Values are scaled from their per-100 g or CNF nutrient basis to the selected amount. Values not present in the source remain “Not reported”.
+- Adding creates an immutable nutrient/source snapshot in the food diary. Diary and history entries can be reopened to edit amount, unit/serving, meal, time and notes or removed.
+- Search filters include all, generic CNF foods, branded results, favourites, custom foods and recent foods. Saved meals/recipes can also be searched and logged.
 
-## Nutrition data model
-- FoodProduct: id, barcode, name, brand, brandLogoUrl, imageUrl, servingDescriptions, baseGrams, source, sourceRecordId, sourceUrl, retrievedAt, nutrients, completeness.
-- NutrientValue: nutrientId, canonicalKey, label, amount, unit, basis (per 100g/per serving), source and optional daily-value metadata.
-- FoodLogEntry: id, productId, snapshotName, snapshotBrand, imageUrl, amount, unit, amountGrams, servingLabel, meal, timestamp, localDate, nutrientsSnapshot, sourceSnapshot, notes.
-- FoodOffer: id, productMatch, retailer, currency=CAD, salePrice, regularPrice, packageQuantity, packageUnit, unitPrice, validFrom, validUntil, loyaltyConditions, source, sourceUrl, checkedAt, verificationStatus.
-- Keep nutrient snapshots immutable so historical reports do not change when a provider revises its catalogue.
+## Data providers
 
-## Nutrient coverage
-Energy; protein; total carbohydrate; total fat; saturated/trans fat; cholesterol; fibre; total/added sugars; sodium; potassium; calcium; iron; magnesium; phosphorus; zinc; vitamins A, C, D, E, K, B1, B2, B3, B6, folate, B12; choline and water. Preserve additional provider nutrients dynamically rather than discarding fields.
+### Health Canada Canadian Nutrient File 2026
 
-## Architecture
-- Current prototype uses browser localStorage. Preserve compatibility and provide export/import during migration.
-- Production direction: React UI + FastAPI service on Raspberry Pi 5, SQLite initially with migrations and indexed food/barcode/log tables; background cache for catalogue lookups; provider adapters isolated behind service interfaces.
-- Do not put provider secrets in browser code. Backend owns credentials, rate limits, caching, normalization and audit logs.
-- Offline-first: cached foods, saved foods, diary and planner remain usable without network. Indicate whether results are live, cached or unavailable.
-- Settings owns data-source connections, sync, privacy, device integrations and location/store preferences.
+The CNF 2026 is the generic-food foundation. Health Canada describes 5,993 foods and up to 173 nutrients. It is a relational dataset: food descriptions, nutrient definitions, nutrient amounts, nutrient sources, food groups and measure/weight conversion tables are joined using official identifiers. The browser importer accepts the official ZIP (using a small ZIP decoder) or extracted CSVs. At minimum, select Food Name, Nutrient Amount and Nutrient Name; select the optional tables to include all available serving conversions and additional metadata.
 
-## Acceptance criteria
-- Search supports food name, brand and barcode; images/brand marks display when source provides them.
-- Selecting a result exposes amount, serving size, meal and timestamp controls.
-- Nutrients scale from source basis to logged amount; units and provenance remain visible.
-- Missing nutrients are represented as unavailable, never silently asserted as zero in user-facing detail.
-- Log entries preserve source snapshot and exact timestamp; history and reports use the same entries.
-- Daily energy and macro summaries update immediately after logging.
-- Sales entries distinguish sale from regular price, show CAD and checked/valid dates, and do not claim unconnected feeds are live.
-- Legacy entries, recipes, planner and reports remain compatible.
-- Mobile layout remains usable and visual tokens are retained.
+Official download: [Canadian Nutrient File 2026 ZIP](https://open.canada.ca/data/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109/resource/019f2a90-e3a9-489d-b6e1-f74f4ba1d006/download/cnf_fcen_all-files-data_2026.zip). Background: [Health Canada — About the Canadian Nutrient File](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-about-us.html).
 
-## Roadmap
-1. Current UI: Open Food Facts search, product imagery, brand metadata, portion controls, nutrient detail, timestamped diary/history and manual verified-offer records.
-2. Backend: CNF import, OFF proxy/cache, barcode endpoint, schema migration and source provenance.
-3. Canadian grocery feeds: approved Flipp/retailer connectors, flyer matching, unit-price normalization and receipt reconciliation.
-4. Capture and intelligence: barcode camera, confirmed meal-photo estimates, AI food matching, meal-planner and shopping-list optimization.
+The application does not commit the full government dataset to Git. It imports the source data in the user's browser IndexedDB. The automatic download may be blocked by browser CORS or network restrictions; the official ZIP/manual extracted-CSV flow is provided as a fallback. The importer and dataset should receive a real browser test before production use.
+
+### Open Food Facts
+
+Open Food Facts is the live lookup for branded and barcoded products, photos, brand metadata and declared label nutrients. Product information is community-contributed and completeness varies. The UI keeps the source and product URL visible and does not imply that label declarations are laboratory analysis.
+
+### Meal and product photos
+
+Users can upload a package photo, food photo or finished meal. The browser resizes uploads before storing them locally. A Wikimedia Commons image search is available for foods without an image; the user chooses a result, and available file-page, licence and attribution metadata are retained. Image uploads and local database records are not synced to another device.
+
+## Storage and data integrity
+
+- `BulkBuddyFoodLibrary` IndexedDB database / `foods` object store stores the large generic-food catalogue and custom foods/meals.
+- Existing diary records remain in `localStorage` at `pai.food`, retaining compatibility with the existing dashboard and reports.
+- The `pai.foodLibraryAudit` log records local custom add/update/remove and import actions.
+- Canonical CNF records cannot be changed or deleted through the assistant API. Corrections are saved as custom copies, retaining the unmodified source record.
+- Each diary row stores its nutrient snapshot, food identity, serving/gram amount, image reference, meal group, timestamp, barcode and source details.
+- Null means unknown/not supplied; it must never silently become zero.
+
+## Assistant CRUD surface
+
+`window.BulkBuddyFoodAPI` provides `search`, `list`, `add`, `update`, `remove` and `schema`. The parent application can use the same-origin `postMessage` bridge. Mutations require user confirmation in the visible JSON action panel; API mutations are local browser operations. An AI model, FastAPI service, authentication, central database and multi-device sync have not been connected yet. The API is an integration contract, not an active autonomous agent.
+
+Detailed examples and rules: [Food Library & Assistant API](FOOD_LIBRARY_AI_API.md).
+
+## Next production steps
+
+1. Exercise the complete importer in Chromium/Firefox with the official CNF ZIP, verify food count, nutrient relationships, serving weights and large-file memory usage.
+2. Add automated tests for units, nutrient scaling, CSV parsing, duplicate imports, immutable log snapshots and IndexedDB migrations.
+3. Move the catalogue and provider adapters to a FastAPI/SQLite service on the Raspberry Pi if cross-device access is required; keep provider credentials out of browser code.
+4. Connect a local LLM only with explicit tool permissions, confirmation for destructive actions, audit logs and protected canonical source records.
+5. Add barcode camera scanning, receipt/label capture and confirmed meal-photo estimates. Never log an AI photo estimate without user review.
+6. Add authenticated encrypted sync and recovery tests before offering multi-device cloud sync.
