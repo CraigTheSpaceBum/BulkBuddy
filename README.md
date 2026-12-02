@@ -14,11 +14,14 @@ The workflow is modelled on Cronometer's Add Food pattern:
 4. Review energy, macro split, contribution to daily targets and all available nutrients with data-source labels.
 5. Add it to the diary; reopen logged items later to edit the serving, amount, meal, timestamp or photo.
 
+The Food Explorer is currently **desktop-first**. Food Details opens as a full-window workspace with independent content scrolling and a persistent action footer. The mobile layout/app will be designed separately.
+
 ### Branded product information
 
 - A Canadian brand directory contains **202 company/brand entries (200 distinct brand names) across 59 manufacturer / retail / restaurant groups**, using the brands supplied for this project.
 - Choose a brand to query its product listings. Product records are returned by Open Food Facts; results are not fabricated catalogue entries.
 - Where the provider has the data, product details include images, barcode, brand, package size, label serving size, ingredient declaration, allergens, traces, categories, labels, countries, origin, manufacturing place, stores, Nutri-Score and NOVA group.
+- English product titles are preferred when Open Food Facts supplies `product_name_en`; the original French name remains available for reference and search. For French-language products from Quebec-headquartered companies in the directory, an English generic name is used only when no English product title exists. When Open Food Facts supplies no English wording, the original name is retained and the UI explains the limitation rather than inventing a translation.
 - Branded nutrition values and package facts vary by product and source completeness. Missing fields remain “Not reported”; always check the physical label when accuracy matters.
 
 ### Custom foods, ingredients and recipes
