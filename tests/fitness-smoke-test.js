@@ -33,9 +33,9 @@ function extractFunction(name) {
   }
   throw new Error('Unclosed function: ' + name);
 }
-const context = { Math, Number, String, RegExp, Object, Array };
+const context = { Math, Number, String, RegExp, Object, Array, LIB: { Back: 'Dumbbell row|Pull-ups', Chest: 'Push-ups' } };
 vm.createContext(context);
-for (const name of ['defaultPlanExercise', 'exerciseCalories']) {
+for (const name of ['defaultPlanExercise', 'exerciseCalories', 'exerciseCategory']) {
   vm.runInContext(extractFunction(name), context, { filename: name + '.js' });
 }
 
@@ -89,6 +89,11 @@ const vigorous = context.exerciseCalories(70, 10, 'vigorous', { metModerate: 3.8
 assert(moderate.kcal === Math.round(3.8 * 3.5 * 70 / 200 * 10), 'Moderate calorie estimate is incorrect.');
 assert(vigorous.kcal === Math.round(7.5 * 3.5 * 70 / 200 * 10), 'Vigorous calorie estimate is incorrect.');
 assert(moderate.met === 3.8 && vigorous.met === 7.5, 'MET intensity was not retained.');
+
+assert(context.exerciseCategory('Dumbbell rows') === 'Back',
+  'Plural exercise name should resolve to its correct library category.');
+assert(context.exerciseCategory('Push-up') === 'Chest',
+  'Singular exercise name should resolve to its correct library category.');
 
 const strength = context.defaultPlanExercise('Bench press');
 const timed = context.defaultPlanExercise('Plank');
