@@ -854,7 +854,15 @@ const A={
   backExercise:()=>{exerciseDetail='';show()},
   openExercise:e=>{exerciseDetail=e.dataset.n||'';libCat='';location.hash='#lib';show()},
   setEq:e=>{libEq=e.dataset.e;show()},
-  useEx:e=>{pre=e.dataset.n||'';location.hash='#elog'},
+  useEx:e=>{pre=e.dataset.n||'';if(location.hash==='#elog')show();else location.hash='#elog'},
+  addFromGuide:e=>{
+   const name=e.dataset.n||exerciseDetail;
+   if(!plan||!Array.isArray(plan.exercises))plan={id:Date.now(),name:'My workout',location:'Home',duration:30,goal:'Muscle building',exercises:[]};
+   if(!plan.exercises.some(x=>x.name===name))plan.exercises.push(defaultPlanExercise(name));
+   sv('workoutDraft',plan);
+   if(location.hash==='#builder')show();else location.hash='#builder';
+   toast(name+' added to Workout Builder');
+  },
   addX:()=>{const n=val('xn');if(!n)return toast('Pick an exercise');const a=ld('sess',[]);a.push({i:Date.now(),d:day(),n,s:+val('xs')||1,r:+val('xr')||0,w:+val('xw')||0});sv('sess',a);pre='';show()},
   delX:e=>{sv('sess',ld('sess',[]).filter(x=>x.i!=e.dataset.i));show()},
   rest:e=>{clearInterval(rtm);let n=Math.max(1,+e.dataset.n||60);const tick=()=>{const el=$('#rt2');if(el)el.textContent=n+'s';if(n<=0){clearInterval(rtm);if(el)el.textContent='Go!';beep()}else n--};tick();rtm=setInterval(tick,1000)},
