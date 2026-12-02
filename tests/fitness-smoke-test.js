@@ -48,7 +48,7 @@ assert(source.includes('R.builder=()=>') && source.includes('R.elog=()=>') && so
   'One of the three Fitness page renderers is missing.');
 
 // The Builder stores a rest period for every exercise and exposes editable values.
-assert(source.includes('rest:hold?45:cardio?60:90'),
+assert(source.includes('rest:hold?45:cardio?60:heavy?180:90'),
   'New exercises do not receive a default rest interval.');
 assert(source.includes('data-plan-field="rest"') && source.includes('Rest between sets'),
   'Workout Builder is missing the per-exercise rest selector.');
