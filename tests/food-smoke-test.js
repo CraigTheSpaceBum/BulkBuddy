@@ -90,6 +90,8 @@ assert(source.includes("const STARTER_CATALOGUE_URL='./data/basic-foods-cnf-2026
   'App is not wired to the saved starter catalogue file.');
 assert(html.includes('min-width:1120px'),
   'Desktop-first minimum application width is missing.');
+assert(!html.includes('@media(max-width:'),
+  'Legacy mobile-specific layout rules should not remain in the desktop-only build.');
 assert(html.includes('#foodModal .modal-panel{width:100vw;max-width:none;height:100vh'),
   'Food Details modal does not fill the desktop window.');
 assert(html.includes('#foodModal #modalContent{flex:1;min-height:0;overflow:auto'),
