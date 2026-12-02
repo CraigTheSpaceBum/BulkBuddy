@@ -39,6 +39,7 @@ function extractFunction(name) {
 
 const context = {
   console, Date, Map, Set, Math, Number, String, Array, Object, RegExp, JSON,
+  encodeURIComponent,
   crypto: webcrypto,
   OFF_URL: 'https://world.openfoodfacts.org',
   NUTRIENTS: [
@@ -57,12 +58,37 @@ context.col = (object, ...names) => {
 };
 vm.createContext(context);
 for (const name of [
-  'parseCSV', 'nValue', 'compositionNutrition',
+  'parseCSV', 'nValue', 'compositionNutrition', 'matches', 'searchOnline',
   'parseServingGrams', 'servingsFor', 'mapOFFProduct'
 ]) {
   vm.runInContext(extractFunction(name), context, { filename: name + '.js' });
 }
 
+// Saved starter catalogue: it must work even when the full CNF ZIP and Open Food Facts are unavailable.
+const starterPath = path.join(__dirname, '..', 'data', 'basic-foods-cnf-2026.json');
+const starter = JSON.parse(fs.readFileSync(starterPath, 'utf8'));
+assert(starter.schemaVersion === 1, 'Starter catalogue schema version mismatch.');
+assert(starter.foods.length >= 6, 'Starter catalogue unexpectedly small.');
+const apple = starter.foods.find(x => x.code === '1696');
+const rice = starter.foods.find(x => x.code === '4523');
+assert(apple && rice, 'Starter catalogue must include apple and cooked white rice.');
+assert(context.matches(apple, 'apple'), 'Basic apple search did not match.');
+assert(context.matches(apple, 'apples'), 'Apple plural alias search did not match.');
+assert(context.matches(rice, 'rice'), 'Basic rice search did not match.');
+assert(context.matches(rice, 'white rice'), 'Rice alias search did not match.');
+assert(context.nValue(apple, 'k') === 52, 'Starter apple energy data mismatch.');
+assert(context.nValue(rice, 'k') === 130, 'Starter cooked-rice energy data mismatch.');
+assert(context.servingsFor(apple).some(x => x.grams === 182), 'Apple medium serving is missing.');
+assert(context.servingsFor(rice).some(x => x.grams === 166.9), 'Rice cup serving weight is missing.');
+assert(source.includes("const STARTER_CATALOGUE_URL='./data/basic-foods-cnf-2026.json'"),
+  'App is not wired to the saved starter catalogue file.');
+assert(source.includes('await installStarterCatalogue()'),
+  'Starter catalogue is not loaded during app startup.');
+assert(source.includes("state.starterCatalogueError?"),
+  'Starter catalogue loading errors are not surfaced.');
+assert(source.includes("state.searchError=''"),
+  'Stale online search errors are not cleared when retrying.');
+context.render = async () => {};
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -146,16 +172,43 @@ assert(html.includes('data-tab="customs"') && html.includes('createCustomIngredi
 assert(source.includes('rec.customData||rec.nutrients||{}'),
   'Custom nutrient snapshots are not retained when logging.');
 
-console.log(JSON.stringify({
-  syntax: 'pass',
-  csvImport: 'pass',
-  cnfNutrientMapping: 'pass',
-  brandedProductMapping: 'pass',
-  servingUnitSafety: 'pass',
-  customNutrientSnapshot: 'pass',
-  recipeUnknownPropagation: 'pass',
-  searchWithoutCNF: 'pass',
-  canadianBrandGroups: groups.length,
-  brandEntries: entries.length,
-  distinctBrandNames: uniqueNames.size
-}, null, 2));
+(async () => {
+  // Simulate a valid Open Food Facts response with no matches. The saved local foods must still match.
+  context.state = { query: 'apple', offCache: {}, lastOffSearchAt: 0, products: [], searching: false, searchError: '' };
+  context.fetch = async () => ({ ok: true, json: async () => ({ products: [] }) });
+  await context.searchOnline();
+  assert(context.state.products.length === 0, 'Mock empty online results were not empty.');
+  assert(context.matches(apple, 'apple'), 'Local apple match disappeared when online search returned no products.');
+
+  // Simulate a failed online request: the UI state must keep the explicit error rather than disguising it as no-match.
+  context.state.query = 'rice';
+  context.state.offCache = {};
+  context.state.lastOffSearchAt = 0;
+  context.fetch = async () => { throw new Error('Mock network unavailable'); };
+  await context.searchOnline();
+  assert(context.state.searchError.includes('Mock network unavailable'), 'Online failure was not stored for a visible error state.');
+  assert(context.matches(rice, 'rice'), 'Local rice match disappeared after an online request failure.');
+
+  console.log(JSON.stringify({
+    syntax: 'pass',
+    csvImport: 'pass',
+    cnfNutrientMapping: 'pass',
+    brandedProductMapping: 'pass',
+    servingUnitSafety: 'pass',
+    customNutrientSnapshot: 'pass',
+    recipeUnknownPropagation: 'pass',
+    searchWithoutCNF: 'pass',
+    starterCatalogueFile: 'pass',
+    basicAppleSearch: 'pass',
+    basicRiceSearch: 'pass',
+    localFallbackWithEmptyOnlineResults: 'pass',
+    onlineFailureDiagnosis: 'pass',
+    starterFoodCount: starter.foods.length,
+    canadianBrandGroups: groups.length,
+    brandEntries: entries.length,
+    distinctBrandNames: uniqueNames.size
+  }, null, 2));
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
