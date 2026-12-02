@@ -16,6 +16,7 @@ BulkBuddy is currently a **browser-based prototype**. Most app data is saved in 
 - **Backup restore:** added JSON import alongside export, with file validation and a confirmation step before existing matching data sections are replaced. Sections not present in the file remain unchanged.
 - **Food nutrient integrity:** missing nutrient values remain unknown instead of being converted into zero. The nutrient table includes an amount and data-source column. Unknown values are labelled “Not reported”; source values are retained in logged nutrient snapshots.
 - **Food imagery and layout:** food history and saved-food lists now show product imagery when present. The Food Explorer reports its height to the parent page so the embedded panel can expand instead of being restricted to a fixed iframe height.
+- **Separate food destinations:** Nutrition navigation now includes Search Food and Food Diary as distinct pages. Search Food opens the product search; Food Diary opens a date-filtered meal log with daily energy/macronutrient totals, meal grouping, imagery and remove controls.
 - **Device integration honesty:** the device screen distinguishes a locally maintained inventory from actual Google Health Connect, Apple Health, wearable and scale connections.
 - **Prototype labelling:** the assistant is described as a local rules-based preview, and the workout generator as a starter builder rather than a connected adaptive AI coach.
 
