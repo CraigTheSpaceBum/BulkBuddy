@@ -22,8 +22,9 @@ If the starter JSON cannot be fetched or parsed, the page records a visible star
 ## Cronometer-inspired food selection flow
 
 - Search is a vertically scrollable list showing food image, name, brand/category, source, product serving hint and available energy/protein preview.
-- Selecting an item opens a dedicated modal.
-- The modal contains quantity, serving selection, portion weight in grams, meal group, exact local timestamp, energy summary, macro split, progress against the user's daily goals, photo actions and complete nutrient table.
+- Selecting an item opens a dedicated full-window Food Details workspace on desktop. The workspace fills the browser viewport rather than appearing as a small centred dialog; its content scrolls independently and the Add to diary / Save actions remain in a sticky footer.
+- The current Food Explorer is intentionally desktop-first (minimum layout width 1120px). A separate mobile layout/app is planned rather than compressing this desktop interface into a phone-sized layout.
+- The workspace contains quantity, serving selection, portion weight in grams, meal group, exact local timestamp, energy summary, macro split, progress against the user's daily goals, photo actions and complete nutrient table.
 - Branded product label-serving mass is parsed only when a gram unit is explicit. A volume label such as “1 cup (240 ml)” is not treated as 240 g; use a gram-weight conversion or a custom portion instead.
 - Each nutrient row retains unit and source attribution. Per-100 g source values are scaled to the chosen portion. Unknown values remain “Not reported”.
 - A log entry stores a nutrient/source snapshot, product identity, serving/gram amount, meal, timestamp and image. Diary/history rows can be reopened to edit or removed. Full custom nutrient values must also be retained when a custom food is logged.
@@ -42,6 +43,8 @@ Selecting a company or brand sends a product search to Open Food Facts. When the
 - ingredients-panel and nutrition-label photos.
 
 Availability and completeness vary by exact product and locale. Restaurant chain menu items are not guaranteed to be present in Open Food Facts. The UI must label the provider and avoid presenting a brand directory entry as a nutrition-verified product.
+
+Product display names prefer Open Food Facts' English product_name_en field when it exists, while preserving a distinct original French name for reference and search. For a French-language item from a Quebec-headquartered company in the curated directory, if no English product title exists but generic_name_en does, the interface displays that English generic name and explains that it is not a dedicated translated product title. If neither English field exists, it retains the submitted French name and states that an English translation was not supplied; it must not invent or silently machine-translate product wording. Searching still matches the retained original name.
 
 ## Custom foods, ingredients and recipes
 

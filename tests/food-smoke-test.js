@@ -42,6 +42,10 @@ const context = {
   encodeURIComponent,
   crypto: webcrypto,
   OFF_URL: 'https://world.openfoodfacts.org',
+  CANADIAN_BRANDS: [
+    { company: 'Saputo Inc.', hq: 'Montreal, QC', brands: ['Saputo'] },
+    { company: 'Maple Leaf Foods', hq: 'Mississauga, ON', brands: ['Maple Leaf'] }
+  ],
   NUTRIENTS: [
     ['Energy', 'kcal', 'k'], ['Protein', 'g', 'p'],
     ['Carbohydrates', 'g', 'c'], ['Total fat', 'g', 'f'],
@@ -49,9 +53,10 @@ const context = {
     ['Potassium', 'mg', 'potassium']
   ],
   normalizeSearch: value => String(value || '').normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '').toLowerCase()
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ').trim()
 };
+if (context.normalizeSearch('Lait') !== 'lait') throw new Error('Test search normalization must preserve ASCII letters.');
 context.col = (object, ...names) => {
   for (const name of names) if (object[name] !== undefined) return object[name];
   return '';
@@ -59,7 +64,8 @@ context.col = (object, ...names) => {
 vm.createContext(context);
 for (const name of [
   'parseCSV', 'nValue', 'compositionNutrition', 'matches', 'searchOnline',
-  'parseServingGrams', 'servingsFor', 'mapOFFProduct'
+  'parseServingGrams', 'servingsFor', 'isFrenchLanguageProduct',
+  'frenchCompanyForProduct', 'productNameForDisplay', 'mapOFFProduct'
 ]) {
   vm.runInContext(extractFunction(name), context, { filename: name + '.js' });
 }
@@ -82,6 +88,14 @@ assert(context.servingsFor(apple).some(x => x.grams === 182), 'Apple medium serv
 assert(context.servingsFor(rice).some(x => x.grams === 166.9), 'Rice cup serving weight is missing.');
 assert(source.includes("const STARTER_CATALOGUE_URL='./data/basic-foods-cnf-2026.json'"),
   'App is not wired to the saved starter catalogue file.');
+assert(html.includes('min-width:1120px'),
+  'Desktop-first minimum application width is missing.');
+assert(html.includes('#foodModal .modal-panel{width:100vw;max-width:none;height:100vh'),
+  'Food Details modal does not fill the desktop window.');
+assert(html.includes('#foodModal #modalContent{flex:1;min-height:0;overflow:auto'),
+  'Food Details content does not have its own scroll area.');
+assert(source.includes('product_name_en,product_name_fr'),
+  'English/French product-name source fields are not requested.');
 assert(source.includes('await installStarterCatalogue()'),
   'Starter catalogue is not loaded during app startup.');
 assert(source.includes("state.starterCatalogueError?"),
@@ -127,6 +141,49 @@ const bar = context.mapOFFProduct({
 assert(bar.servings[0].grams === 40, 'Branded serving mass was not retained.');
 assert(bar.nutrients.k === 250, 'Branded energy mapping failed.');
 assert(bar.brand === 'Test Brand', 'Branded product name mapping failed.');
+
+// English product names should win over a French primary label when the source provides one.
+const bilingual = context.mapOFFProduct({
+  code: '11111', product_name: 'Lait 2 %', product_name_fr: 'Lait 2 %',
+  product_name_en: '2% milk', generic_name_en: '2% milk', lc: 'fr',
+  languages_tags: ['en:french'], brands: 'Saputo', nutriments: {}
+});
+assert(bilingual.name === '2% milk', 'English product name was not preferred over French product_name.');
+assert(bilingual.originalName === 'Lait 2 %', 'Original French product name was not preserved.');
+assert(context.matches(bilingual, 'lait'), 'Search no longer matches the original French product name.');
+
+// If a known Quebec-based French-language brand has no English product title, use its English generic name.
+const frenchGenericFallback = context.mapOFFProduct({
+  code: '22222', product_name: 'Lait sans lactose 2 %',
+  product_name_fr: 'Lait sans lactose 2 %', generic_name_en: 'Lactose-free 2% milk',
+  lc: 'fr', languages_tags: ['en:french'], brands: 'Saputo', nutriments: {}
+});
+assert(frenchGenericFallback.name === 'Lactose-free 2% milk',
+  'French-language product did not fall back to its available English generic name.');
+assert(frenchGenericFallback.productDetails.originalProductName === 'Lait sans lactose 2 %',
+  'French source name was not retained in product details.');
+assert(frenchGenericFallback.productDetails.englishNameNotice.includes('no English product name'),
+  'Generic-name fallback was not explained to the user.');
+
+// Do not substitute a generic translation for a French label from a non-French-company brand.
+const otherCompanyFrench = context.mapOFFProduct({
+  code: '33333', product_name: 'Poitrine de dinde fumée',
+  product_name_fr: 'Poitrine de dinde fumée', generic_name_en: 'Smoked turkey breast',
+  lc: 'fr', languages_tags: ['en:french'], brands: 'Maple Leaf', nutriments: {}
+});
+assert(otherCompanyFrench.name === 'Poitrine de dinde fumée',
+  'Generic English fallback was applied outside the French-company/French-product case.');
+
+// When no English wording exists for that French-company product, preserve the original and disclose the limitation.
+const frenchNoTranslation = context.mapOFFProduct({
+  code: '44444', product_name: 'Lait fermier entier',
+  product_name_fr: 'Lait fermier entier', lc: 'fr',
+  languages_tags: ['en:french'], brands: 'Saputo', nutriments: {}
+});
+assert(frenchNoTranslation.name === 'Lait fermier entier',
+  'Missing English translation should not cause a fabricated product name.');
+assert(frenchNoTranslation.productDetails.englishNameNotice.includes('does not provide an English translation'),
+  'Missing English translation notice is missing.');
 
 const soup = context.mapOFFProduct({
   code: '67890', product_name: 'Test Soup',
