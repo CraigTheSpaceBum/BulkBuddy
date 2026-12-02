@@ -51,6 +51,8 @@ See [Food Library & Assistant API](docs/FOOD_LIBRARY_AI_API.md) for methods, sam
 
 BulkBuddy remains a browser-first prototype. Diary and other existing application data use `localStorage` (`pai.*` keys); the large food catalogue uses IndexedDB. There is no production API/database, account sign-in, multi-device sync, connected Raspberry Pi / LLM, Health Connect / Apple Health sync, Bluetooth device sync or live retailer / Flipp feed yet. Product lookup uses Open Food Facts' legacy full-text search endpoint, which is rate limited; the app searches on an explicit Search action and caches results rather than querying on every keystroke. Product data is community-contributed.
 
+Run the standalone Food Explorer regression checks from the repository root with `node tests/food-smoke-test.js`. They cover CNF-independent search, CSV/CNF nutrient mapping, branded serving conversions, custom nutrient retention, recipe unknown-value propagation and the brand index. These are focused Node smoke tests, not a substitute for a full browser end-to-end test.
+
 Serve through HTTPS or a local HTTP server. Opening `index.html` directly with `file://` can block external searches, image lookups and iframe messaging. Export library / browser backups before clearing browser data or switching devices.
 
 ## Data-source references
