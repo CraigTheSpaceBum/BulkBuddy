@@ -170,7 +170,7 @@ assert(source.includes('if(foodCount<5900)'),
   'Full CNF import is not validating for the complete approximately 5,993-food dataset.');
 assert(source.includes("expandOnlineQuery(q)"),
   'Online branded searches are not expanding fry / fries synonyms.');
-assert(source.includes("macros.pp.toFixed(0)+'%'") && source.includes("[['P',m.pp],['C',m.cp],['F',m.fp]]"),
+assert(source.includes("macros.pp.toFixed(0)+'%'") && source.includes("[['P',m.p,m.pp],['C',m.c,m.cp],['F',m.f,m.fp]]"),
   'Food Details Energy summary should show macro percentages rather than grams.');
 assert(source.includes('<h3>Macronutrient targets</h3>') && !source.includes('Macronutrient targets · your diary'),
   'Macronutrient targets heading should be simplified.');
