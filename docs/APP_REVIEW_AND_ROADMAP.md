@@ -14,9 +14,11 @@ BulkBuddy is currently a **browser-based prototype**. Most app data is saved in 
 - **Editable nutrition goals:** added daily energy, protein, carbohydrate, fat and water goal fields in Settings. These use the same `pai.targets` values read by the dashboard and Food Explorer.
 - **Verified grocery offers:** removed sample/placeholder sale prices. The grocery screen now reads manually saved offers from Food Explorer, labels expired offers, compares normalized package prices when package size is parseable, links to the saved source and can add an offer to the shopping list.
 - **Backup restore:** added JSON import alongside export, with file validation and a confirmation step before existing matching data sections are replaced. Sections not present in the file remain unchanged.
-- **Food nutrient integrity:** missing nutrient values remain unknown instead of being converted into zero. The nutrient table includes an amount and data-source column. Unknown values are labelled “Not reported”; source values are retained in logged nutrient snapshots.
-- **Food imagery and layout:** food history and saved-food lists now show product imagery when present. The Food Explorer reports its height to the parent page so the embedded panel can expand instead of being restricted to a fixed iframe height.
-- **Separate food destinations:** Nutrition navigation now includes Search Food and Food Diary as distinct pages. Search Food opens the product search; Food Diary opens a date-filtered meal log with daily energy/macronutrient totals, meal grouping, imagery and remove controls.
+- **Cronometer-inspired food logging:** search results are presented in a scrollable list. Selecting a food opens a dedicated detail dialog with quantity, serving-size conversions, meal group, timestamp, gram weight, energy/macro summary, target contribution, and a complete nutrient table with per-nutrient sources. Existing diary entries can be reopened and edited.
+- **Food photos:** branded products show provider imagery when available. Users can upload and resize food, package-label or finished-meal photos, search Wikimedia Commons and select a result with attribution/licence metadata, or remove/replace a photo. Diary, favourite and custom-food records retain their image.
+- **Large food catalogue:** added an IndexedDB-backed importer for Health Canada's 2026 Canadian Nutrient File (CNF), a relational dataset described by Health Canada as 5,993 foods and up to 173 nutrients. The importer joins food, nutrient, source, food-group and serving-conversion tables. Branded products remain searchable through Open Food Facts. The full CNF is imported into the user's browser; it is not bundled in Git.
+- **AI-managed custom library:** added custom food/meal CRUD, JSON export, an audit trail, a structured `BulkBuddyFoodAPI` and same-origin parent-frame bridge. Canonical CNF records are read-only; edits create custom copies. This is an assistant integration surface only; no local/cloud LLM is connected yet.
+- **Separate food destinations:** Nutrition navigation retains distinct Search Food and Food Diary pages, with the new modal flow shared across those destinations.
 - **Device integration honesty:** the device screen distinguishes a locally maintained inventory from actual Google Health Connect, Apple Health, wearable and scale connections.
 - **Prototype labelling:** the assistant is described as a local rules-based preview, and the workout generator as a starter builder rather than a connected adaptive AI coach.
 
@@ -29,7 +31,7 @@ BulkBuddy is currently a **browser-based prototype**. Most app data is saved in 
 | Health records | Lab entries, reference-range display, appointments, document index, visit-summary text | Not a medical record system; document index does not upload/store the document itself |
 | DNA and genetics | Ancestry CSV segment visualization, raw-file name/size/hash metadata | No interpretation of disease risk; the raw DNA file itself is not retained by the metadata tool |
 | Workouts | Starter workout generation, exercise logging, PR indication, rest timer | No model-driven coaching or validated exercise prescription |
-| Food search and diary | Open Food Facts search, product image/brand metadata when supplied, portion-based logging, history, saved foods, nutrient table | Canadian Nutrient File is documented as a future data source; it is not currently queried by this UI |
+| Food search and diary | Scrollable results, selected-food modal, servings/quantity/time/meal controls, nutrient-source table, editable diary entries, photo upload, Commons image lookup, Open Food Facts branded search, IndexedDB CNF 2026 importer, custom food/meal CRUD and assistant API surface | CNF must be imported in the browser; automatic download may be affected by CORS; no AI model is connected; no backend or cross-device sync |
 | Recipes and meal planning | User-entered recipes, starter recipes, weekly/monthly planning, ingredient list, prep checklist | Recipe nutrition is user-entered; it is not automatically calculated from ingredient weights |
 | Groceries and pantry | Shopping list, pantry entries and expiry reminders, saved manual offers | Flipp and retailer feeds are not connected; no live price claims |
 | Reminders | Browser-tab timer, beep, optional browser notification, snooze | A browser tab must stay open; it is not a reliable background alarm or push service |
@@ -45,7 +47,7 @@ Move repeated UI patterns into reusable components: page headers, cards, empty s
 
 ### 2. Nutrition and food
 
-- Import a versioned Canadian Nutrient File dataset for generic foods and keep Open Food Facts for branded/barcode products.
+- Keep the CNF 2026 importer versioned and test the full 5,993-food import, relational joins, nutrient coverage and serving conversions across supported browsers; keep Open Food Facts for branded/barcode products.
 - Normalize nutrients to canonical IDs, units and basis (per 100 g, per serving or per package); preserve source record IDs, source URLs, retrieval time, completeness and user corrections.
 - Add a nutrition-goal editor with optional target presets only after the user has supplied relevant goals; never silently assign medical targets.
 - Add nutrient adequacy views, configurable highlighted nutrients, daily and weekly summaries, exportable reports and date-range comparisons.
