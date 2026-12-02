@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 if (!scripts.length) throw new Error('Missing BulkBuddy application script.');
 const source = scripts[scripts.length - 1][1];
 new vm.Script(source, { filename: 'index.html:inline-script' });
@@ -14,7 +14,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 function extractFunction(name) {
-  const match = source.match(new RegExp('function\\s+' + name + '\\\\s*\\\\('));
+  const match = source.match(new RegExp('function\\s+' + name + '\\s*\\('));
   if (!match) throw new Error('Missing recipe helper: ' + name);
   const start = match.index;
   const opening = source.indexOf('{', start);
@@ -23,11 +23,11 @@ function extractFunction(name) {
     const ch = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (ch === '\\\\') escaped = true;
+      else if (ch === '\\') escaped = true;
       else if (ch === quote) quote = null;
       continue;
     }
-    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '"' || ch === "'" || ch === '\`') { quote = ch; continue; }
     if (ch === '{') depth++;
     else if (ch === '}' && --depth === 0) return source.slice(start, i + 1);
   }
@@ -119,4 +119,4 @@ assert(html.includes('id="recipeFoodSearch"') && html.includes("recipeFoodCall(o
 assert(html.includes('https://www.themealdb.com/api/json/v1/1/search.php') && html.includes('https://api.edamam.com/api/recipes/v2') && html.includes('https://api.spoonacular.com/recipes/complexSearch'), 'Recipe discovery must support all configured recipe sources.');
 assert(html.includes('recipePhotoUpload') && html.includes('recipeDiscoverSort'), 'Recipe photos and discovery sorting controls must be present.');
 
-process.stdout.write('Recipe Builder regression tests passed.\\n');
+process.stdout.write('Recipe Builder regression tests passed.\n');
