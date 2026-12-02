@@ -55,6 +55,7 @@ const context = {
     ['Dietary fibre', 'g', 'fiber'], ['Sodium', 'mg', 'sodium'],
     ['Potassium', 'mg', 'potassium']
   ],
+  esc: value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   normalizeSearch: value => String(value || '').normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ').trim()
@@ -68,7 +69,7 @@ vm.createContext(context);
 for (const name of [
   'parseCSV', 'nValue', 'compositionNutrition', 'matches', 'searchOnline',
   'friendlyCNFName', 'aliasesForCNFFood', 'friesConceptInQuery', 'expandOnlineQuery',
-  'foodPhotoSearchTerm', 'isValidFoodPhotoCandidate',
+  'foodPhotoSearchTerm', 'foodPhotoCandidateScore', 'isValidFoodPhotoCandidate', 'nutrientRows',
   'foodTypeFor', 'recordMatchesBrand', 'recordMatchesType',
   'parseServingGrams', 'servingsFor', 'isFrenchLanguageProduct',
   'frenchCompanyForProduct', 'productNameForDisplay', 'mapOFFProduct'
@@ -120,8 +121,33 @@ const fruitPhoto = {title:'File:Red apple on white background.jpg',imageinfo:[{m
 assert(context.isValidFoodPhotoCandidate(fruitPhoto,'apple'), 'Relevant apple image should be accepted.');
 const pdfPhoto = {title:"File:Farmers Bulletin Food for children.pdf",imageinfo:[{mime:'application/pdf',thumburl:'https://example.invalid/book.jpg',extmetadata:{}}]};
 assert(!context.isValidFoodPhotoCandidate(pdfPhoto,'apple'), 'PDF food bulletin must never be offered as an apple photo.');
+const applePie = {title:'File:Fresh apple pie recipe.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://upload.wikimedia.org/apple-pie.jpg',extmetadata:{}}]};
+assert(!context.isValidFoodPhotoCandidate(applePie,'apple'), 'An apple pie should not be auto-selected as a plain apple photo.');
+assert(context.foodPhotoSearchTerm({name:'White long-grain rice, cooked'}) === 'rice',
+  'Rice photo lookup should use the core food rather than its preparation qualifiers.');
 const irrelevantImage = {title:'File:Cat on a sofa.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://upload.wikimedia.org/cat.jpg',extmetadata:{}}]};
 assert(!context.isValidFoodPhotoCandidate(irrelevantImage,'apple'), 'Unrelated image must not be offered for an apple.');
+
+const nutrientDisplay = context.nutrientRows({nutrients:{k:100}},100);
+assert((nutrientDisplay.match(/class="nutrient-group"/g)||[]).length === 3,
+  'Complete nutrient summary should render three side-by-side nutrient groups.');
+assert(nutrientDisplay.includes('0.00 g') && !nutrientDisplay.includes('Not reported'),
+  'Missing nutrient amounts should display as zero with their measurement unit.');
+assert(source.includes('id="toggleFoodPhotoMenu"') && source.includes('photo-edit-menu hide'),
+  'Food photo controls should be in a floating edit menu opened by the image pencil icon.');
+assert(source.includes('Upload Photo') && source.includes('Find Product Photo') && source.includes('Remove Photo'),
+  'Photo edit popup must contain upload, find, and remove actions.');
+assert(!source.includes('Add a picture of this food, package label or finished meal.') &&
+  !source.includes('Photos are saved locally in this browser.'),
+  'Obsolete food-photo helper text should be removed.');
+assert(source.includes('background:transparent') && source.includes('object-fit:contain'),
+  'Food Details photo should have a transparent background and contain scaling.');
+assert(source.includes('foodPhotoCandidateScore(b,term)-foodPhotoCandidateScore(a,term)') &&
+  source.includes('autoFindFoodPhoto(rec)'),
+  'Missing photos should trigger an automatically ranked food-photo lookup.');
+assert(!source.includes('<th>Data source</th>') && !source.includes('<th>Nutrient</th>') &&
+  !source.includes('Amount for selected portion'),
+  'Complete nutrient summary should not render its old table headers or data-source column.');
 
 const fries = starter.foods.find(x => x.code === '6516');
 assert(fries, 'Frozen shoestring French fries starter variant is missing.');
