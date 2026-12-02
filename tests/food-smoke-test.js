@@ -110,6 +110,17 @@ const brandedFries = context.mapOFFProduct({
 });
 assert(context.matches(brandedFries, 'fry'), 'Branded French-fry result was not included by fry search.');
 assert(context.recordMatchesBrand(brandedFries, 'McCain'), 'Brand filter did not retain the selected brand.');
+const extendedBrandFries = { ...brandedFries, brand: 'McCain Foods Canada' };
+assert(context.recordMatchesBrand(extendedBrandFries, 'McCain'),
+  'Brand filter should match provider brand text that includes the selected brand.');
+const superfries = context.mapOFFProduct({
+  code: '66666', product_name: 'McCain Superfries Crinkle Cut',
+  product_name_en: 'McCain Superfries Crinkle Cut', brands: 'McCain Foods Canada',
+  categories_tags: ['en:frozen-potato-products'], nutriments: {}
+});
+assert(context.matches(superfries, 'fry'), 'The singular fry search should match branded Superfries products.');
+assert(context.matches(superfries, 'fries'), 'The fries search should match branded Superfries products.');
+
 assert(context.foodTypeFor(fries) === 'Vegetables', 'French fries should be filterable under vegetables.');
 assert(context.recordMatchesType(fries, 'Vegetables'), 'Food-type filter rejected the French-fry variant.');
 assert(context.foodTypeFor({name:'Chicken breast, raw',category:'Meat'} ) === 'Meat & poultry',
