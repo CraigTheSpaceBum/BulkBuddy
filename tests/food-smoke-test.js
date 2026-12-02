@@ -98,6 +98,8 @@ assert(html.includes('#foodModal #modalContent{flex:1;min-height:0;overflow:auto
   'Food Details content does not have its own scroll area.');
 assert(source.includes('product_name_en,product_name_fr'),
   'English/French product-name source fields are not requested.');
+assert(!source.includes('filter(x=>x.product_name||x.product_name_en).map(mapOFFProduct)'),
+  'A branded-product search path still excludes French-localized product names.');
 assert(source.includes('await installStarterCatalogue()'),
   'Starter catalogue is not loaded during app startup.');
 assert(source.includes("state.starterCatalogueError?"),
