@@ -50,7 +50,7 @@ assert(source.includes('R.builder=()=>') && source.includes('R.elog=()=>') && so
 // The Builder stores a rest period for every exercise and exposes editable values.
 assert(source.includes('rest:hold?45:cardio?60:90'),
   'New exercises do not receive a default rest interval.');
-assert(source.includes('data-plan-field="rest"') && source.includes('Rest after'),
+assert(source.includes('data-plan-field="rest"') && source.includes('Rest between sets'),
   'Workout Builder is missing the per-exercise rest selector.');
 assert(source.includes('data-act="startWorkout"') && source.includes('data-act="completeWorkout"'),
   'Workout session start / finish controls are missing.');
