@@ -34,3 +34,5 @@ jobs:
         run: node tests/food-smoke-test.js
       - name: Run Fitness regression tests
         run: node tests/fitness-smoke-test.js
+      - name: Run Recipe Builder regression tests
+        run: node tests/recipe-smoke-test.js
