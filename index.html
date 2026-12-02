@@ -498,7 +498,7 @@ R.lib=()=>{
 };
 
 /* 6. NUTRITION */
-R.food=()=>hd('NUTRITION','Search Food','Find generic and branded foods, inspect their nutrient labels, adjust portions and log them to your diary.')+'<iframe class="food-frame" src="food.html?view=search" title="Search Food" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
+R.food=()=>'<iframe class="food-frame" src="food.html?view=search" title="Search Food" style="width:100%;height:100vh;min-height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
 R.diary=()=>hd('NUTRITION','Food Diary','Review your daily food intake, meal entries, energy and macronutrient progress.')+'<iframe class="food-frame" src="food.html?view=diary" title="Food Diary" style="width:100%;height:900px;border:0;border-radius:12px;background:var(--bg)" loading="lazy"></iframe>';
 
 const STR=[['Chicken, rice & broccoli bowl','4','800 g chicken breast\n600 g cooked rice\n400 g broccoli\n2 tbsp olive oil','Cook chicken, steam broccoli, serve over rice.'],['Beef & potato hash','4','600 g ground beef\n800 g potatoes\n2 onions\n4 eggs','Brown beef, add diced potatoes and onion, top with eggs.'],['Egg scramble wraps','2','4 eggs\n2 tortillas\n50 g cheese','Scramble eggs, fold into wraps with cheese.'],['Peanut butter banana smoothie','1','1 banana\n2 tbsp peanut butter\n300 ml milk','Blend until smooth.']],MEALS=['Breakfast','Lunch','Dinner','Snack'],PS=['Plan recipes and shop','Wash and chop','Cook proteins','Cook carbs and veg','Portion into containers','Label with date','Cool, then refrigerate or freeze'];
