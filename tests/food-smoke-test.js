@@ -75,6 +75,20 @@ for (const name of [
 // Saved starter catalogue: it must work even when the full CNF ZIP and Open Food Facts are unavailable.
 const starterPath = path.join(__dirname, '..', 'data', 'basic-foods-cnf-2026.json');
 const starter = JSON.parse(fs.readFileSync(starterPath, 'utf8'));
+const supplementalPath = path.join(__dirname, '..', 'data', 'supplemental-foods-cofid-2021.json');
+const supplemental = JSON.parse(fs.readFileSync(supplementalPath, 'utf8'));
+assert(supplemental.schemaVersion === 1 && supplemental.foods.length >= 2,
+  'Supplemental CoFID rice dataset is missing.');
+const whiteBasmati = supplemental.foods.find(x => x.sourceRecordId === '11-858');
+const brownBasmati = supplemental.foods.find(x => x.sourceRecordId === '11-867');
+assert(whiteBasmati && brownBasmati, 'White and brown basmati rice must remain separate records.');
+assert(whiteBasmati.source === 'UK CoFID 2021' && brownBasmati.source === 'UK CoFID 2021',
+  'Basmati foods must retain their UK CoFID source provenance.');
+assert(context.matches(whiteBasmati, 'basmati rice') && context.matches(brownBasmati, 'basmati rice'),
+  'Basmati rice search should find both white and brown cooked variants.');
+assert(context.nValue(whiteBasmati, 'k') === 117 && context.nValue(brownBasmati, 'k') === 131,
+  'Basmati rice energy mapping is incorrect.');
+
 assert(starter.schemaVersion === 1, 'Starter catalogue schema version mismatch.');
 assert(starter.foods.length >= 6, 'Starter catalogue unexpectedly small.');
 assert(starter.foods.length >= 19, 'Expanded starter catalogue should include distinct rice and French-fry variants.');
@@ -160,6 +174,11 @@ assert(source.includes("macros.pp.toFixed(0)+'%'") && source.includes("[['P',m.p
   'Food Details Energy summary should show macro percentages rather than grams.');
 assert(source.includes('<h3>Macronutrient targets</h3>') && !source.includes('Macronutrient targets · your diary'),
   'Macronutrient targets heading should be simplified.');
+assert(source.includes("const SUPPLEMENTAL_CATALOGUE_URL='./data/supplemental-foods-cofid-2021.json'") &&
+  source.includes('await installSupplementalCatalogue()'),
+  'Supplemental CoFID basmati foods are not loaded on app startup.');
+assert(source.includes("source:'UK CoFID 2021'") || html.includes("UK CoFID 2021"),
+  'UK CoFID records must be visibly identified as a separate data source.');
 assert(source.includes('await installStarterCatalogue()'),
   'Starter catalogue is not loaded during app startup.');
 assert(source.includes("state.starterCatalogueError?"),
@@ -325,6 +344,7 @@ assert(source.includes('rec.customData||rec.nutrients||{}'),
     localFallbackWithEmptyOnlineResults: 'pass',
     onlineFailureDiagnosis: 'pass',
     riceVariantCatalogue: 'pass',
+    basmatiRiceSupplement: 'pass',
     frenchFriesSynonyms: 'pass',
     brandedFrenchFriesSearch: 'pass',
     brandAndFoodTypeFilters: 'pass',
