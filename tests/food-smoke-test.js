@@ -64,6 +64,8 @@ context.col = (object, ...names) => {
 vm.createContext(context);
 for (const name of [
   'parseCSV', 'nValue', 'compositionNutrition', 'matches', 'searchOnline',
+  'friendlyCNFName', 'aliasesForCNFFood', 'friesConceptInQuery', 'expandOnlineQuery',
+  'foodTypeFor', 'recordMatchesBrand', 'recordMatchesType',
   'parseServingGrams', 'servingsFor', 'isFrenchLanguageProduct',
   'frenchCompanyForProduct', 'productNameForDisplay', 'mapOFFProduct'
 ]) {
@@ -75,6 +77,18 @@ const starterPath = path.join(__dirname, '..', 'data', 'basic-foods-cnf-2026.jso
 const starter = JSON.parse(fs.readFileSync(starterPath, 'utf8'));
 assert(starter.schemaVersion === 1, 'Starter catalogue schema version mismatch.');
 assert(starter.foods.length >= 6, 'Starter catalogue unexpectedly small.');
+assert(starter.foods.length >= 19, 'Expanded starter catalogue should include distinct rice and French-fry variants.');
+const riceVariants = starter.foods.filter(x => ['4473','4475','4481','4482','4425','4523'].includes(String(x.code)));
+assert(riceVariants.length >= 6, 'Separate cooked, dry/instant, parboiled, medium-grain and glutinous rice variants are missing.');
+assert(new Set(riceVariants.map(x => x.code)).size === riceVariants.length, 'Rice variants must remain separate CNF food-code records.');
+const fryVariants = starter.foods.filter(x => ['6516','6517','2185','2435','2186','2436','2434','7268'].includes(String(x.code)));
+assert(fryVariants.length === 8, 'French-fry catalogue should include all eight seeded preparation variants.');
+assert(fryVariants.every(x => x.aliases.includes('french fries') && x.aliases.includes('fries') && x.aliases.includes('fry')),
+  'Every French-fry variant should have french fries / fries / fry search aliases.');
+assert(context.friendlyCNFName('Grains, rice, white, long-grain, regular, cooked') === 'White long-grain rice, cooked',
+  'Long CNF rice description was not converted to a user-friendly variant name.');
+assert(context.friendlyCNFName('Potato, french-fried, frozen, shoestring, unprepared') === 'French fries, frozen, shoestring, unprepared',
+  'French-fry CNF description was not converted to a friendly label.');
 const apple = starter.foods.find(x => x.code === '1696');
 const rice = starter.foods.find(x => x.code === '4523');
 assert(apple && rice, 'Starter catalogue must include apple and cooked white rice.');
@@ -82,6 +96,25 @@ assert(context.matches(apple, 'apple'), 'Basic apple search did not match.');
 assert(context.matches(apple, 'apples'), 'Apple plural alias search did not match.');
 assert(context.matches(rice, 'rice'), 'Basic rice search did not match.');
 assert(context.matches(rice, 'white rice'), 'Rice alias search did not match.');
+const fries = starter.foods.find(x => x.code === '6516');
+assert(fries, 'Frozen shoestring French fries starter variant is missing.');
+assert(context.matches(fries, 'french fries'), 'French fries phrase search did not match the frozen generic variant.');
+assert(context.matches(fries, 'fries'), 'Fries plural search did not match the frozen generic variant.');
+assert(context.matches(fries, 'fry'), 'Fry singular search did not match the frozen generic variant.');
+assert(context.expandOnlineQuery('fry') === 'french fries', 'Short fry query was not expanded for branded online product search.');
+assert(context.expandOnlineQuery('frozen fries') === 'frozen french fries', 'Qualified fries query did not preserve its other search terms.');
+const brandedFries = context.mapOFFProduct({
+  code: '55555', product_name: 'French fries frozen',
+  product_name_en: 'Frozen French Fries', brands: 'McCain',
+  categories_tags: ['en:potato-products'], nutriments: {}
+});
+assert(context.matches(brandedFries, 'fry'), 'Branded French-fry result was not included by fry search.');
+assert(context.recordMatchesBrand(brandedFries, 'McCain'), 'Brand filter did not retain the selected brand.');
+assert(context.foodTypeFor(fries) === 'Vegetables', 'French fries should be filterable under vegetables.');
+assert(context.recordMatchesType(fries, 'Vegetables'), 'Food-type filter rejected the French-fry variant.');
+assert(context.foodTypeFor({name:'Chicken breast, raw',category:'Meat'} ) === 'Meat & poultry',
+  'Meat food-type classification failed.');
+
 assert(context.nValue(apple, 'k') === 52, 'Starter apple energy data mismatch.');
 assert(context.nValue(rice, 'k') === 130, 'Starter cooked-rice energy data mismatch.');
 assert(context.servingsFor(apple).some(x => x.grams === 182), 'Apple medium serving is missing.');
@@ -100,6 +133,22 @@ assert(source.includes('product_name_en,product_name_fr'),
   'English/French product-name source fields are not requested.');
 assert(!source.includes('filter(x=>x.product_name||x.product_name_en).map(mapOFFProduct)'),
   'A branded-product search path still excludes French-localized product names.');
+assert(html.includes('id="searchBrandFilter"') && html.includes('id="searchTypeFilter"'),
+  'Unified search brand and food-type dropdowns are missing.');
+assert(source.includes('state.records.filter(allow)') && source.includes('state.products.filter(allow)'),
+  'Generic foods and branded products are not merged into the same search results.');
+assert(source.includes('id="loadMoreResults"'),
+  'Large catalogue browsing needs a load-more control.');
+assert(source.includes('async function autoInstallFullCNF()') && source.includes('if(!state.cnfLoaded)autoInstallFullCNF()'),
+  'Full CNF is not automatically installed on first use when absent.');
+assert(source.includes('if(foodCount<5900)'),
+  'Full CNF import is not validating for the complete approximately 5,993-food dataset.');
+assert(source.includes("expandOnlineQuery(q)"),
+  'Online branded searches are not expanding fry / fries synonyms.');
+assert(source.includes("macros.pp.toFixed(0)+'%'") && source.includes("[['P',m.pp],['C',m.cp],['F',m.fp]]"),
+  'Food Details Energy summary should show macro percentages rather than grams.');
+assert(source.includes('<h3>Macronutrient targets</h3>') && !source.includes('Macronutrient targets · your diary'),
+  'Macronutrient targets heading should be simplified.');
 assert(source.includes('await installStarterCatalogue()'),
   'Starter catalogue is not loaded during app startup.');
 assert(source.includes("state.starterCatalogueError?"),
@@ -264,6 +313,13 @@ assert(source.includes('rec.customData||rec.nutrients||{}'),
     basicRiceSearch: 'pass',
     localFallbackWithEmptyOnlineResults: 'pass',
     onlineFailureDiagnosis: 'pass',
+    riceVariantCatalogue: 'pass',
+    frenchFriesSynonyms: 'pass',
+    brandedFrenchFriesSearch: 'pass',
+    brandAndFoodTypeFilters: 'pass',
+    fullCNFAutoInstall: 'pass',
+    desktopUnifiedResults: 'pass',
+    macroPercentageSummary: 'pass',
     starterFoodCount: starter.foods.length,
     canadianBrandGroups: groups.length,
     brandEntries: entries.length,
