@@ -383,7 +383,8 @@ const EX={
 function defaultPlanExercise(name){
  const hold=/plank|wall sit|hang|savasana|stretch|pose|mobility/i.test(name);
  const cardio=/run|sprint|walk|cycling|rowing|swimming|hiking|rucking|jump rope|basketball|soccer|hockey|tennis|kayaking|climbing|boxing|battle ropes|tabata|emom|amrap/i.test(name);
- return {name,sets:3,reps:hold?'30–45 sec':cardio?'30–60 sec':'8–12',rest:hold?45:cardio?60:90,kind:hold||cardio?'time':'reps'};
+ const heavy=/bench press|back squat|front squat|deadlift|pull-ups?|chin-ups?|overhead press|barbell row|romanian deadlift|leg press|hip thrust/i.test(name);
+ return {name,sets:3,reps:hold?'30–45 sec':cardio?'30–60 sec':'8–12',rest:hold?45:cardio?60:heavy?180:90,kind:hold||cardio?'time':'reps'};
 }
 function ensurePlan(){
  if(!plan||!Array.isArray(plan.exercises)){plan={id:Date.now(),name:'My workout',location:'Home',duration:30,goal:'Muscle building',exercises:[]};sv('workoutDraft',plan)}
