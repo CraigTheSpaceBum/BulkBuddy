@@ -536,7 +536,11 @@ const EXERCISE_GUIDES={
  }
 };
 function exerciseCategory(name){
- for(const [cat,items] of Object.entries(LIB))if(items.split('|').some(x=>x.toLowerCase()===String(name).toLowerCase()))return cat;
+ const key=String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/s$/,'');
+ for(const [cat,items] of Object.entries(LIB)){
+  const found=items.split('|').some(x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/s$/,'')===key);
+  if(found)return cat;
+ }
  return 'Full body & Olympic';
 }
 function exerciseGuide(name){
